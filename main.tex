@@ -1,8 +1,9 @@
 % ============================================================================
 % TP2 -- Manual y procedimiento funcional de la SDR (entregable OE2)
 % Plantilla basada en el TP1 (RE-TP-001). Un solo archivo .tex. Necesita en la
-% misma carpeta: logo_fiuba.png, logo_materia.png y los datos de los graficos
-% (fig_tono_100MHz.dat, fig_armonicos.dat y fig_peine.dat, sacados de
+% misma carpeta: logo_fiuba.png, logo_materia.png, las capturas de la ventana
+% (fig_ventana_pausa.png y fig_ventana_emitiendo.png) y los datos de los
+% graficos (fig_tono_100MHz.dat, fig_armonicos.dat y fig_peine.dat, sacados de
 % capturas de la tinySA del EXP-15, EXP-23 y EXP-28).
 % Compilar con pdfLaTeX (Overleaf: Menu > Compiler > pdfLaTeX).
 % ============================================================================
@@ -17,6 +18,8 @@
 \usepackage{float}       % permite la opcion [H] en figuras y tablas
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{longtable}
+\usepackage{needspace}
 \usepackage{enumitem}
 \usepackage{amsmath}
 \usepackage{xcolor}
@@ -27,11 +30,25 @@
 
 % ---------------------------------------------------------------- datos ----
 \newcommand{\codigo}{OE2}
-\newcommand{\version}{2.2 (borrador)}
-\newcommand{\fecha}{26 de octubre de 2026}
+\newcommand{\version}{3.0}
+\newcommand{\fecha}{5 de noviembre de 2026}
 
 % Columna de tabla con texto alineado a la izquierda
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% Casillero para tildar a mano
+\newcommand{\caja}{\framebox[0.95em]{\rule{0pt}{0.55em}}}
+
+% Encabezado de las tablas de pasos
+\newcommand{\encabezadopasos}{\toprule Paso & Qué hacer & Pasa si & Si no pasa \\ \midrule}
+\newenvironment{pasos}[1]{%
+  \begingroup\small\setlength{\tabcolsep}{4pt}%
+  \begin{longtable}{@{}cL{5.3cm}L{4.5cm}L{4.6cm}@{}}
+    \caption{#1}\\
+    \encabezadopasos \endfirsthead
+    \encabezadopasos \endhead
+    \bottomrule \endfoot}%
+  {\end{longtable}\endgroup}
 
 % Colores de los graficos: dos series de la paleta de referencia, texto y grilla neutros
 \definecolor{serieuno}{HTML}{2A78D6}
@@ -110,7 +127,8 @@
   1.1 (borrador) & 26 de octubre de 2026 & Versión corta. \\
   2.0 (borrador) & 26 de octubre de 2026 & Manual de la SDR como instrumento, con gráficos de mediciones propias. \\
   2.1 (borrador) & 26 de octubre de 2026 & Texto en párrafos, con listas solo para pasos y reglas. \\
-  2.2 (borrador) & \fecha & Defectos y nivel de salida en listas, sin dos puntos dentro de las oraciones. \\
+  2.2 (borrador) & 26 de octubre de 2026 & Defectos y nivel de salida en listas, sin dos puntos dentro de las oraciones. \\
+  3.0 & \fecha & Procedimiento funcional paso a paso, con criterio de pasa o falla en cada paso, según las correcciones de Pablo Marino Belcaguy. La descripción de la placa pasa a anexos. \\
   \bottomrule
 \end{tabular}
 
@@ -119,12 +137,145 @@
 % ============================================================================
 \section{Introducción}
 
-Este manual describe la SDR bladeRF 2.0 micro xA9 como instrumento de RF para ensayos de EMC, explicando qué es, cómo se instala y se usa desde GNU Radio, qué defectos tiene y qué se puede medir con ella. Está pensado para cualquier laboratorio, cámara o facultad que tenga esta placa u otra con el mismo chip, y los valores que da son mediciones propias, por cable, con un analizador tinySA Ultra.
+Este manual explica, paso a paso, cómo poner en marcha la SDR bladeRF 2.0 micro xA9 y comprobar que funciona como generador peine, aunque nunca se haya usado una SDR ni GNU Radio. Cada paso dice qué hacer, qué tiene que pasar para darlo por bueno y qué hacer si no pasa. Si un paso no pasa, no se sigue con el siguiente. Al final, la planilla del anexo~\ref{an:planilla} sirve para tildar cada paso.
+
+El procedimiento termina con el peine saliendo por cable hacia un analizador. Calibrarlo y usarlo en una cámara es parte del procedimiento de ensayo de RE (RE-TP-001). Los anexos describen la placa, su uso desde GNU Radio, sus defectos y su nivel de salida, con mediciones propias por cable con un analizador tinySA Ultra.
+
+\subsection{Palabras que aparecen}
+
+\begin{itemize}
+  \item SDR (Software Defined Radio): una radio en la que la señal se arma en la computadora. La placa solo la convierte a RF y la emite.
+  \item GNU Radio: el programa de la computadora que arma la señal. Se trabaja con flujos, que son dibujos de bloques conectados.
+  \item Flujo del peine: el flujo que hace que la SDR emita una línea por vez, de 50~MHz a 1~GHz, cada 10~MHz. Tiene su propia ventana con botones.
+  \item tinySA Ultra: un analizador de espectro de bolsillo. Muestra qué frecuencias salen de la SDR y con qué nivel.
+  \item MAX HOLD: un modo del analizador que guarda el valor más alto de cada frecuencia. Así se acumulan las líneas que la SDR emite de a una.
+  \item PAUSA: una casilla de la ventana del flujo. Tildada, la SDR no emite.
+\end{itemize}
+
+\subsection{Qué se necesita}
+
+\begin{itemize}
+  \item Una PC con Windows y un puerto USB~3 (suele ser de color azul).
+  \item La placa bladeRF 2.0 micro xA9 y su cable USB~3.
+  \item El analizador tinySA Ultra y un cable coaxial con conectores SMA, sin atenuador.
+  \item La carpeta del flujo del peine (EXP-28). Adentro tiene que estar el flujo, en los archivos \texttt{exp28\_a9\_peine.grc} y \texttt{exp28\_a9\_peine.py}.
+\end{itemize}
+
+\subsection{Cuidados del equipo}
+
+\begin{itemize}
+  \item No escribir la memoria de la placa ni actualizar el firmware sin necesidad. Bias tee siempre apagado, porque pondría continua en la entrada del instrumento conectado.
+  \item Nunca conectar el TX de la placa a su propio RX sin atenuador. Si hace falta, con 30~dB de ganancia de TX como máximo.
+  \item Con un analizador sin atenuador (+6~dBm de máximo en la tinySA), limitar la ganancia de TX. Con 55~dB y amplitud 0,95 salen unos $-1$~dBm.
+  \item Conectar y desconectar cables y antenas sin transmitir, y descargarse antes tocando algo metálico a tierra.
+  \item Si un flujo se cierra mal, el TX puede quedar habilitado. En ese caso, cerrar el proceso de Python y desenchufar la placa. Después de un error de USB, desenchufarla un minuto.
+  \item Emitir al aire solo dentro de una cámara, o fuera de ella con el nivel más bajo y el menor tiempo posibles.
+\end{itemize}
+
+% ============================================================================
+\section{Procedimiento funcional}
+
+\subsection{Instalación}
+
+Se hace una sola vez en cada PC.
+
+\begin{pasos}{Instalación.}
+  1 & Instalar Radioconda, que trae GNU Radio 3.10 con gr-osmosdr. & En el menú de inicio aparecen GNU Radio Companion y Radioconda Prompt. & Desinstalar y volver a instalar. Revisar que la versión sea la 3.10. \\
+  \addlinespace
+  2 & Instalar el paquete de Nuand para Windows, que trae el driver USB y el programa bladeRF-cli. & En Radioconda Prompt, \texttt{bladeRF-cli --version} responde con un número de versión. & Volver a instalar el paquete y reiniciar la PC. \\
+  \addlinespace
+  3 & Copiar la carpeta del flujo del peine a la PC. & La carpeta tiene \texttt{exp28\_a9\_peine.grc} y \texttt{exp28\_a9\_peine.py}. & Volver a copiarla completa. \\
+\end{pasos}
+
+\needspace{12\baselineskip}
+\subsection{Conexión de la placa}
+
+\begin{pasos}{Conexión de la placa.}
+  4 & Conectar la placa a un puerto USB~3, sin nada en sus conectores de antena. & Se encienden los LED de la placa. & Probar otro puerto USB~3 y otro cable. \\
+  \addlinespace
+  5 & En Radioconda Prompt, escribir \texttt{bladeRF-cli -p}. & Aparece una línea con el número de serie de la placa. & Revisar que sea un puerto USB~3 y que el driver esté instalado (paso~2). \\
+  \addlinespace
+  6 & Escribir \texttt{bladeRF-cli -e version}. & Muestra firmware 2.4.0 y FPGA 0.14.0, que son las versiones probadas. & No actualizar nada. Anotar las versiones y consultar antes de seguir. \\
+  \addlinespace
+  7 & Abrir \texttt{exp28\_a9\_peine.grc} en GNU Radio Companion y mirar el campo Device Arguments del bloque osmocom Sink. & Dice \texttt{bladerf=} seguido del mismo número de serie del paso~5. & Corregir el número, guardar y volver a generar el flujo. \\
+\end{pasos}
+
+bladeRF-cli solo se usa para consultar. Nunca se escribe la memoria de la placa ni se actualiza su firmware.
+
+\needspace{12\baselineskip}
+\subsection{Preparación del analizador}
+
+\begin{pasos}{Preparación del analizador.}
+  8 & Encender la tinySA y configurarla de 45 a 1005~MHz, con RBW de 300~kHz, atenuación interna en 0~dB y MAX HOLD. & La pantalla muestra ese rango y el modo MAX HOLD. & Volver a los valores de fábrica de la tinySA y repetir. \\
+  \addlinespace
+  9 & Con la placa sin emitir, conectar la salida TX1 a la entrada de la tinySA con el cable coaxial. Nunca a RX1 ni a RX2. & La tinySA muestra solo su piso de ruido, sin líneas. & Revisar que la ventana del flujo no esté abierta. Si hay líneas igual, vienen del ambiente y hay que anotarlas. \\
+\end{pasos}
+
+\needspace{12\baselineskip}
+\subsection{Apertura del flujo}
+
+\begin{pasos}{Apertura del flujo.}
+  10 & En GNU Radio Companion, con \texttt{exp28\_a9\_peine.grc} abierto, ejecutar el flujo (tecla F6). & Se abre la ventana de la figura~\ref{fig:pausa}, con la etapa PAUSA y, en verde, la salida bladeRF xA9, TX1, 20~MSPS. & Leer el mensaje de la consola de GNU Radio Companion. Si no encuentra la placa, volver al paso~5. \\
+  \addlinespace
+  11 & Elegir la portadora sobre la línea en 6,25~MHz y la ganancia de TX en 31~dB. & La salida dice 20~MSPS. Con la portadora en 10~MHz tiene que decir 30~MSPS. & Tildar PAUSA antes de cambiar la portadora. La tasa solo cambia en pausa. \\
+\end{pasos}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{fig_ventana_pausa.png}
+  \caption{Ventana del flujo del peine recién abierta, en PAUSA y sin calibración.}
+  \label{fig:pausa}
+\end{figure}
+
+\needspace{12\baselineskip}
+\subsection{Generación del peine}
+
+\begin{pasos}{Generación del peine.}
+  12 & Destildar PAUSA. & La etapa pasa a EMITIENDO (figura~\ref{fig:emitiendo}). La línea y la portadora avanzan cada 7,5~s. El tercer LED de la placa queda fijo. & Si el tercer LED titila, faltan muestras por el USB y lo que sale no vale. Cerrar otros programas y probar otro puerto USB~3. \\
+  \addlinespace
+  13 & Mirar la tinySA durante la primera línea. & Aparece una línea en 50~MHz. En la portadora (56,25~MHz) queda una línea al menos 30~dB más baja. & Revisar el cable y la configuración de la tinySA (paso~8). \\
+  \addlinespace
+  14 & Esperar una pasada completa, de 12~min. & En MAX HOLD se ven las 96 líneas, de 50~MHz a 1~GHz, una cada 10~MHz, sin huecos. Entre la más alta y la más baja hay 6~dB o menos, y ninguna supera $-20$~dBm. & Si faltan líneas, revisar el tercer LED (paso~12). Si alguna supera $-20$~dBm, tildar PAUSA y revisar la ganancia de TX. \\
+  \addlinespace
+  15 & Guardar la traza de la tinySA como .csv. & El archivo tiene una columna de frecuencia en MHz y otra de nivel en dBm. & Volver a guardarla desde la tinySA. \\
+\end{pasos}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{fig_ventana_emitiendo.png}
+  \caption{La misma ventana con PAUSA destildada, mientras emite la segunda línea.}
+  \label{fig:emitiendo}
+\end{figure}
+
+\needspace{12\baselineskip}
+\subsection{Cierre}
+
+\begin{pasos}{Cierre.}
+  16 & Tildar PAUSA, cerrar la ventana del flujo y desenchufar la placa. Recién después, desconectar el cable de la tinySA. & La tinySA vuelve a mostrar solo el piso de ruido y los LED de la placa se apagan. & Si la placa sigue emitiendo, cerrar el proceso de Python y desenchufarla. \\
+\end{pasos}
+
+Si los 16 pasos pasan, la SDR funciona como generador peine. El siguiente paso es la calibración conducida del RE-TP-001.
+
+% ============================================================================
+\section{Referencias}
+
+\begin{enumerate}
+  \item Nuand, bladeRF 2.0 micro, documentación y libbladeRF.
+  \item Analog Devices, AD9361, hoja de datos.
+  \item GNU Radio 3.10 y gr-osmosdr, documentación.
+  \item tinySA Ultra, manual de uso.
+\end{enumerate}
+
+% ============================================================================
+\clearpage
+\appendix
+\section*{Anexos}
+\addcontentsline{toc}{section}{Anexos}
 
 % ============================================================================
 \section{La placa}
 
-La placa se arma alrededor del transceptor AD9361, de conversión directa, que lleva la señal en banda base a RF con un oscilador local, sin frecuencia intermedia. Tiene dos salidas (TX1 y TX2), dos entradas (RX1 y RX2) y una FPGA entre el chip y el USB~3, que además la alimenta. Solo funciona en un puerto USB~3. Los convertidores son de 12~bits. Las muestras complejas van de $-1$ a $+1$, y una muestra de exactamente $+1$ desborda (sección~\ref{sec:defectos}).
+La placa se arma alrededor del transceptor AD9361, de conversión directa, que lleva la señal en banda base a RF con un oscilador local, sin frecuencia intermedia. Tiene dos salidas (TX1 y TX2), dos entradas (RX1 y RX2) y una FPGA entre el chip y el USB~3, que además la alimenta. Solo funciona en un puerto USB~3. Los convertidores son de 12~bits. Las muestras complejas van de $-1$ a $+1$, y una muestra de exactamente $+1$ desborda (anexo~\ref{sec:defectos}).
 
 \begin{table}[H]
   \centering
@@ -146,17 +297,12 @@ La placa se arma alrededor del transceptor AD9361, de conversión directa, que l
 \end{table}
 
 % ============================================================================
-\section{Instalación y primer uso}
+\section{Uso desde GNU Radio}
 
-\begin{enumerate}
-  \item Instalar Radioconda (GNU Radio 3.10 con gr-osmosdr) y el paquete de Nuand para Windows, que trae el driver USB y bladeRF-cli.
-  \item Conectar la placa a un puerto USB~3. Con \texttt{bladeRF-cli -p} aparece su número de serie, y con \texttt{bladeRF-cli -e version} sus versiones. bladeRF-cli solo se usa para consultar, sin escribir la memoria ni actualizar el firmware.
+\begin{itemize}
   \item Abrir la placa siempre por su número de serie (\texttt{bladerf=<serie>}), para no confundirla con otra SDR conectada.
   \item Mientras un flujo transmite, el tercer LED de la placa tiene que quedar fijo. Si titila, faltan muestras por el USB y lo que sale no vale.
-\end{enumerate}
-
-% ============================================================================
-\section{Uso desde GNU Radio}
+\end{itemize}
 
 \begin{table}[H]
   \centering
@@ -266,25 +412,45 @@ La frecuencia y la ganancia cambian al instante, pero la amplitud sale con el re
 \end{figure}
 
 % ============================================================================
-\section{Cuidados del equipo}
+\clearpage
+\section{Planilla de pasa o falla}\label{an:planilla}
 
-\begin{itemize}
-  \item No escribir la memoria de la placa ni actualizar el firmware sin necesidad. Bias tee siempre apagado, porque pondría continua en la entrada del instrumento conectado.
-  \item Nunca conectar el TX de la placa a su propio RX sin atenuador. Si hace falta, con 30~dB de ganancia de TX como máximo.
-  \item Con un analizador sin atenuador (+6~dBm de máximo en la tinySA), limitar la ganancia de TX. Con 55~dB y amplitud 0,95 salen unos $-1$~dBm.
-  \item Conectar y desconectar cables y antenas sin transmitir, y descargarse antes tocando algo metálico a tierra.
-  \item Si un flujo se cierra mal, el TX puede quedar habilitado. En ese caso, cerrar el proceso de Python y desenchufar la placa. Después de un error de USB, desenchufarla un minuto.
-  \item Emitir al aire solo dentro de una cámara, o fuera de ella con el nivel más bajo y el menor tiempo posibles.
-\end{itemize}
+Para imprimir y tildar mientras se sigue el procedimiento.
 
-% ============================================================================
-\section{Referencias}
+\vspace{4mm}
+\noindent Fecha \underline{\hspace{3cm}} \qquad Operador \underline{\hspace{6cm}}
 
-\begin{enumerate}
-  \item Nuand, bladeRF 2.0 micro, documentación y libbladeRF.
-  \item Analog Devices, AD9361, hoja de datos.
-  \item GNU Radio 3.10 y gr-osmosdr, documentación.
-  \item tinySA Ultra, manual de uso.
-\end{enumerate}
+\vspace{4mm}
+\noindent Número de serie de la placa \underline{\hspace{5cm}}
+
+\vspace{6mm}
+\begin{center}
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{@{}clccp{5.2cm}@{}}
+    \toprule
+    Paso & Qué se comprueba & Pasa & Falla & Observaciones \\
+    \midrule
+    1 & Radioconda instalado & \caja & \caja & \\
+    2 & bladeRF-cli responde & \caja & \caja & \\
+    3 & Carpeta del flujo copiada & \caja & \caja & \\
+    4 & LED encendidos & \caja & \caja & \\
+    5 & Número de serie visible & \caja & \caja & \\
+    6 & Firmware 2.4.0 y FPGA 0.14.0 & \caja & \caja & \\
+    7 & Número de serie en el flujo & \caja & \caja & \\
+    8 & tinySA configurada & \caja & \caja & \\
+    9 & Solo piso de ruido con TX1 conectada & \caja & \caja & \\
+    10 & Ventana abierta en PAUSA, 20~MSPS & \caja & \caja & \\
+    11 & Portadora y ganancia elegidas & \caja & \caja & \\
+    12 & EMITIENDO y tercer LED fijo & \caja & \caja & \\
+    13 & Línea de 50~MHz y portadora 30~dB abajo & \caja & \caja & \\
+    14 & 96 líneas, dentro de 6~dB & \caja & \caja & \\
+    15 & Traza .csv guardada & \caja & \caja & \\
+    16 & Placa apagada y cable desconectado & \caja & \caja & \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+\vspace{6mm}
+\noindent Resultado \quad \caja~Pasa los 16 pasos \quad \caja~No pasa \hfill Firma \underline{\hspace{4.5cm}}
 
 \end{document}
