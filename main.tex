@@ -29,7 +29,7 @@
 % ---------------------------------------------------------------- datos ----
 \newcommand{\codigo}{OE7}
 \newcommand{\version}{0.1 (borrador)}
-\newcommand{\fecha}{30 de octubre de 2026}
+\newcommand{\fecha}{7 de noviembre de 2026}
 
 % Texto que hay que completar o confirmar antes de usar el documento
 \newcommand{\pendiente}[1]{\textcolor{red}{[#1]}}
@@ -189,7 +189,7 @@ El generador alimenta un cable RG58. En su extremo el vivo y la malla se separan
   \item Configurar el analizador con nivel de referencia de 0~dBm, atenuación de 20~dB y preamplificador apagado. De 9~kHz a 1~MHz se usa RBW y VBW de 100~Hz con span de 100~kHz. De 1 a 150~MHz se usa RBW y VBW de 100~kHz con span de 100~MHz.
   \item En cada frecuencia leer el pico con el marcador. Esa lectura es $P_{SA}$.
   \item Apagar la salida del generador y leer el piso en la misma frecuencia.
-  \item Repetir con la otra punta. Repetir todo otro día para la segunda corrida.
+  \item Repetir con la otra punta. Repetir todo otro día para la segunda corrida. La corrida 1 se hizo el 27 de octubre de 2026 y la corrida 2 el 6 de noviembre de 2026.
 \end{enumerate}
 
 Se midieron 55 frecuencias entre 10~kHz y 150~MHz. Hasta 20~MHz se usa la serie R10 (10 puntos por década) y de 20 a 90~MHz la serie R20, más densa porque ahí la respuesta cambia más. Se agregaron 58, 60 y 62~MHz para mirar mejor un salto que aparece en esa zona, y 100, 112, 125, 140 y 150~MHz para ver qué pasa por encima del rango declarado.
@@ -210,7 +210,7 @@ donde $20\log_{10}(50) = 34{,}0$~dB y $L = 0{,}13$~dB es la pérdida del RG213 d
 % ============================================================================
 \section{Resultados}
 
-Las figuras~\ref{fig:zt_circular} y~\ref{fig:zt_cuadrada} muestran $Z_t$ de cada punta en la primera corrida. La figura~\ref{fig:zt_rango_util} muestra las dos puntas juntas, cada una solo en su rango útil, para ver mejor la zona plana y la subida de baja frecuencia. \pendiente{Sumar la corrida 2 a los gráficos.} En todas las frecuencias la señal quedó por lo menos 26~dB por encima del piso, así que el ruido no afecta las lecturas.
+Las figuras~\ref{fig:zt_circular} y~\ref{fig:zt_cuadrada} muestran $Z_t$ de cada punta en las dos corridas. La figura~\ref{fig:zt_rango_util} muestra las dos puntas juntas, cada una solo en su rango útil, para ver mejor la zona plana y la subida de baja frecuencia. Dentro del rango útil la señal quedó por lo menos 31~dB por encima del piso en las dos corridas, así que el ruido no afecta las lecturas. Fuera de él el margen más chico fue de 11~dB, en la punta cuadrada a 100~MHz en la corrida 2.
 
 \begin{figure}[H]
   \centering
@@ -235,24 +235,28 @@ Las figuras~\ref{fig:zt_circular} y~\ref{fig:zt_cuadrada} muestran $Z_t$ de cada
 
 \subsection{Respuesta de cada punta}
 
+Los valores de esta sección son el promedio de las dos corridas.
+
 \begin{itemize}
-  \item La punta circular es casi plana entre 40~kHz y 20~MHz, con 3,5~dB$\Omega$ de promedio (1,5~$\Omega$) y valores entre 2,9 y 4,4~dB$\Omega$. Por debajo de 40~kHz sube hasta 6,3~dB$\Omega$ en 10~kHz. Entre 20 y 56~MHz sube hasta unos 8~dB$\Omega$.
-  \item La punta cuadrada sube unos 20~dB por década desde 10~kHz, como un transformador de corriente común, y es plana de 250~kHz a 8~MHz, con 7,6~dB$\Omega$ de promedio (2,4~$\Omega$) y valores entre 7,0 y 7,8~dB$\Omega$. Desde 10~MHz baja de a poco hasta 4,0~dB$\Omega$ en 35,5~MHz, y desde 40~MHz cae más rápido.
-  \item En la punta cuadrada los valores medidos quedan dentro del rango de $Z_t$ que indica la etiqueta, de $-27$ a 10~dB$\Omega$. \pendiente{Comparar la circular cuando se lea su etiqueta completa.}
+  \item La punta circular es casi plana entre 40~kHz y 20~MHz, con 3,3~dB$\Omega$ de promedio (1,5~$\Omega$) y valores que van de 2,7 a 4,4~dB$\Omega$ contando las dos corridas. Por debajo de 40~kHz sube hasta 6,2~dB$\Omega$ en 10~kHz. Entre 20 y 50~MHz sube hasta unos 7~dB$\Omega$.
+  \item La punta cuadrada sube unos 20~dB por década desde 10~kHz, como un transformador de corriente común, y es plana de 250~kHz a 8~MHz, con 7,5~dB$\Omega$ de promedio (2,4~$\Omega$) y valores que van de 6,7 a 7,8~dB$\Omega$ contando las dos corridas. Desde 10~MHz baja de a poco hasta 2,6~dB$\Omega$ en 35,5~MHz, y desde 40~MHz cae más rápido.
+  \item En la punta cuadrada los valores medidos quedan dentro del rango de $Z_t$ que indica la etiqueta, de $-27$ a 10~dB$\Omega$.
 \end{itemize}
 
 \subsection{Rango útil}
 
-Se toma como criterio que la punta funciona bien mientras cada punto queda cerca de sus vecinos, y que deja de funcionar cuando aparecen saltos grandes entre puntos cercanos. En la punta circular el primer salto aparece en 58~MHz, así que su rango útil llega hasta 56~MHz. En la cuadrada la curva empieza a caer más rápido desde 40~MHz y en 58~MHz aparecen saltos de casi 10~dB, así que su rango útil se toma hasta 35,5~MHz. Las dos quedan por debajo de los 90~MHz de la etiqueta. Los puntos entre 56 y 63~MHz se midieron varias veces, yendo y viniendo en frecuencia, y el salto se repitió igual, así que no es un error de lectura.
+Se toma como criterio que la punta funciona bien mientras cada punto queda cerca de sus vecinos, y que deja de funcionar cuando aparecen saltos grandes entre puntos cercanos. En la punta circular los saltos empiezan en 58~MHz en la corrida 1 y en 56~MHz en la corrida 2, así que su rango útil se toma hasta 50~MHz. En la cuadrada la curva empieza a caer más rápido desde 40~MHz y los saltos empiezan en 58~MHz en la corrida 1 y en 56~MHz en la corrida 2, así que su rango útil se toma hasta 35,5~MHz. Las dos quedan por debajo de los 90~MHz de la etiqueta. En la corrida 1 los puntos entre 56 y 63~MHz se midieron varias veces, yendo y viniendo en frecuencia, y el salto se repitió igual, así que no es un error de lectura.
 
 \begin{table}[H]
   \centering
-  \begin{tabular}{@{}lllll@{}}
+  \small
+  \begin{tabular}{@{}llllll@{}}
     \toprule
-    Punta & Zona plana & $Z_t$ en la zona plana & Rango útil & Diferencia entre corridas \\
+    & & $Z_t$ en la & & \multicolumn{2}{l}{Diferencia máxima entre corridas} \\
+    Punta & Zona plana & zona plana & Rango útil & en la zona plana & en el rango útil \\
     \midrule
-    Circular & 40~kHz a 20~MHz & 3,5~dB$\Omega$ (1,5~$\Omega$) & 10~kHz a 56~MHz & \pendiente{corrida 2} \\
-    Cuadrada & 250~kHz a 8~MHz & 7,6~dB$\Omega$ (2,4~$\Omega$) & 10~kHz a 35,5~MHz & \pendiente{corrida 2} \\
+    Circular & 40~kHz a 20~MHz & 3,3~dB$\Omega$ (1,5~$\Omega$) & 10~kHz a 50~MHz & 0,9~dB & 3,0~dB \\
+    Cuadrada & 250~kHz a 8~MHz & 7,5~dB$\Omega$ (2,4~$\Omega$) & 10~kHz a 35,5~MHz & 0,3~dB & 2,9~dB \\
     \bottomrule
   \end{tabular}
   \caption{Resumen de resultados.}
@@ -268,13 +272,19 @@ Las dos puntas fallan en frecuencias muy cercanas, entre 56 y 62~MHz, lo que hac
   \item Corrientes de modo común por las mallas del RG58 y del RG213, que forman un lazo de algunos metros con los chasis del generador y del analizador. Un lazo de ese tamaño sí puede resonar cerca de 60~MHz.
   \item Una resonancia propia de las puntas. Las dos son caseras y parecen del mismo diseño, así que podrían resonar en frecuencias parecidas.
 \end{itemize}
-Para separar las causas sirve medir la tensión sobre la carga entre 50 y 70~MHz, con el analizador en lugar de la carga. Si esa tensión también salta, el problema es del lazo. Si queda pareja, está en las puntas. También sirve cambiar el cocodrilo por una unión firme y ver si el salto se corre de frecuencia. \pendiente{Completar con la corrida 2.}
+Para separar las causas sirve medir la tensión sobre la carga entre 50 y 70~MHz, con el analizador en lugar de la carga. Si esa tensión también salta, el problema es del lazo. Si queda pareja, está en las puntas. También sirve cambiar el cocodrilo por una unión firme y ver si el salto se corre de frecuencia.
+
+En la corrida 2 los saltos de las dos puntas aparecieron en 56~MHz, un poco más abajo que en la corrida 1, y entre 40 y 56~MHz las curvas cambiaron mucho de una corrida a otra (hasta 3~dB en la circular y 7~dB en la cuadrada). Las puntas son las mismas y entre corridas se desarmó y volvió a armar el montaje, así que el corrimiento parecido en las dos refuerza la idea de que la causa está en el lazo. No se llegó a medir la tensión sobre la carga, así que no se puede decir cuál de las causas es.
 
 \subsection{Repetibilidad}
 
-\pendiente{Completar con la corrida 2. Comparar las dos curvas de cada punta y dar la diferencia máxima dentro del rango útil.}
+La punta circular repitió bien la zona plana. Entre 40~kHz y 20~MHz la corrida 2 quedó en promedio 0,3~dB por debajo de la corrida 1, con una diferencia máxima de 0,9~dB. Hasta 40~MHz la diferencia no pasa de 1,9~dB y entre 45 y 50~MHz llega a 3~dB. La punta circular es cerrada, así que su núcleo queda siempre igual y lo único que puede cambiar es la posición del cable, que se mantiene con la espuma.
 
-En la primera corrida ya se vio que la punta cuadrada es delicada. Se abre para pasar el cable y depende mucho del contacto entre las dos mitades del núcleo al cerrarla. Ese contacto es muy difícil de repetir, e incluso con la punta fija con cinta el menor movimiento cambia la lectura. La punta circular es cerrada, así que su núcleo queda siempre igual y lo único que puede cambiar es la posición del cable, que se mantiene con la espuma.
+La punta cuadrada repitió casi igual hasta 16~MHz, con diferencias de 0,5~dB como máximo y sin corrimiento promedio. En su zona plana la diferencia máxima fue de 0,3~dB. Desde 20~MHz la corrida 2 queda cada vez más abajo, hasta 2,9~dB en 35,5~MHz.
+
+La cuadrada repitió mejor de lo esperado. Durante la medición se vio que es delicada, porque depende mucho del contacto entre las dos mitades del núcleo, e incluso con la punta fija con cinta el menor movimiento cambia la lectura. Aun así, entre las dos corridas se dejó atada y se movió bastante, y en baja frecuencia repitió casi igual. No se probó abrirla y volver a cerrarla entre corridas, que es lo que más podría cambiar ese contacto.
+
+En las dos puntas las diferencias crecen desde unos 20~MHz, en la misma zona donde se mueve el salto.
 
 % ============================================================================
 \section{Limitaciones del método}
@@ -283,7 +293,7 @@ En la primera corrida ya se vio que la punta cuadrada es delicada. Se abre para 
   \item Se usa el nivel que indica el generador sin medirlo. Según las hojas de datos, el DSG830 puede errar hasta 0,9~dB y el analizador hasta 0,7~dB~[\ref{ref:equipos}].
   \item El lazo no es una línea de 50~$\Omega$. Su inductancia baja la corriente a frecuencias altas, así que el error crece con la frecuencia.
   \item La posición del cable dentro de la punta cambia la lectura~[\ref{ref:sekiguchi}]. Por eso se centra con espuma y la punta queda fija.
-  \item En la punta cuadrada el contacto del núcleo cambia cada vez que se abre y se cierra.
+  \item En la punta cuadrada el contacto del núcleo puede cambiar cada vez que se abre y se cierra. En este trabajo se dejó atada entre corridas, así que ese efecto no se midió.
   \item Solo se mide el módulo de $Z_t$, no su fase.
 \end{itemize}
 
@@ -292,10 +302,11 @@ En la primera corrida ya se vio que la punta cuadrada es delicada. Se abre para 
 
 \begin{itemize}
   \item El lazo de dos cables permitió medir $Z_t$ de las dos puntas entre 10~kHz y 150~MHz con un generador y un analizador de espectro, sin JIG normalizado.
-  \item La punta circular funciona bien hasta 56~MHz y la cuadrada hasta 35,5~MHz. Más arriba aparecen saltos que se repiten, así que no conviene usarlas ahí.
-  \item Las dos puntas fallan cerca de 60~MHz, lo que hace sospechar del montaje, por ejemplo del cierre del lazo con el cocodrilo, más que de las puntas.
-  \item La punta circular es plana entre 40~kHz y 20~MHz con 3,5~dB$\Omega$. La cuadrada es plana entre 250~kHz y 8~MHz con 7,6~dB$\Omega$.
-  \item La punta cuadrada es muy sensible al contacto entre las mitades del núcleo, incluso fija con cinta. \pendiente{Conclusión sobre la repetibilidad de las dos puntas con la corrida 2.}
+  \item La punta circular funciona bien hasta 50~MHz y la cuadrada hasta 35,5~MHz. Más arriba aparecen saltos, así que no conviene usarlas ahí.
+  \item Las dos puntas fallan entre 56 y 60~MHz, y la zona del salto se movió igual en las dos al rearmar el montaje, lo que hace sospechar del lazo, por ejemplo del cierre con el cocodrilo, más que de las puntas.
+  \item La punta circular es plana entre 40~kHz y 20~MHz con 3,3~dB$\Omega$. La cuadrada es plana entre 250~kHz y 8~MHz con 7,5~dB$\Omega$.
+  \item Las dos puntas son repetibles en su zona plana. Entre las dos corridas la circular cambió 0,9~dB como máximo y la cuadrada 0,3~dB. Por encima de 20~MHz las diferencias crecen hasta unos 3~dB.
+  \item La cuadrada se dejó atada entre corridas, así que no se midió qué pasa al abrirla y cerrarla. Conviene dejarla atada y revisar la zona plana cada vez que se abra.
   \item El método sirve como opción sencilla para conocer la respuesta de una punta casera. Para un resultado con incertidumbre conocida sigue haciendo falta un JIG normalizado o medir la corriente sobre la carga.
 \end{itemize}
 
