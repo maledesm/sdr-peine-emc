@@ -12,7 +12,7 @@ ARCHIVO_2 = os.path.join(CARPETA, "TP6_Zt_puntas_corrida2.xlsx")
 SALIDA = os.path.join(CARPETA, "Imagenes")
 
 # Frecuencia hasta la que cada punta funciona bien (MHz)
-LIMITE_CIRCULAR = 56
+LIMITE_CIRCULAR = 50
 LIMITE_CUADRADA = 35.5
 
 
