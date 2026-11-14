@@ -16,7 +16,29 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usetikzlibrary{shapes.geometric, arrows.meta}
 \usepackage[hidelinks]{hyperref}
+
+% Diagramas de bloques en blanco y negro
+\tikzset{
+  bloque/.style={draw, rectangle, align=center, inner sep=2pt, minimum height=6mm, font=\scriptsize},
+  pregunta/.style={draw, diamond, aspect=2.2, align=center, inner sep=1pt, fill=gray!15, font=\scriptsize},
+  flecha/.style={-{Latex[length=1.6mm]}, line width=0.5pt},
+  rama/.style={font=\scriptsize\itshape},
+}
+
+% Graficos en blanco y negro: varias series con distinto tipo de linea y gris
+\pgfplotsset{
+  espectro/.style={
+    width=\columnwidth, height=3.6cm, scale only axis=false,
+    grid=major, grid style={gray!30, line width=0.3pt},
+    tick label style={font=\scriptsize},
+    label style={font=\footnotesize},
+    every axis plot/.append style={line width=0.6pt},
+  }
+}
 
 % Cita pendiente, en rojo hasta tener la referencia
 \newcommand{\citapend}{\textcolor{red}{[ref]}}
@@ -89,48 +111,170 @@ The work of Ameya and Kurokawa~\cite{ameya2015} addresses the same problem by sy
 % ============================================================================
 \section{SDR-Based Comb Generator}\label{sec:comb}
 
-The proposed comb generator is based on a bladeRF 2.0 micro xA9, a general-purpose SDR which can transmit from 47MHz to 6GHz with a maximum sample rate of 61.44 MS/s. The device is ended in a generic 30cm telescopic antenna and is powered and controlled through USB-3 from a PC, which should in the best case scenario be placed outside of the chamber. Moreover, the software used was developed as an open source project using GNU Radio with gr-osmosdr.
+The proposed comb generator is based on a bladeRF 2.0 micro xA9, a general-purpose SDR that can transmit from 47~MHz to 6~GHz with a maximum sample rate of 61.44~MS/s. The device is fitted with a generic 30~cm telescopic antenna and is powered and controlled through USB~3 from a PC, which should preferably be placed outside the chamber. The control software was developed in GNU Radio with the gr-osmosdr blocks, both of which are open source.
 
-These characteristics show a very problematic limitation of SDRs for this purpose, its limited bandwidth. In this case the manufacturer shows 56MHz of maximum bandwidth, but from testing it was found to be much lower. To surpass this, the generator must be used as localized spikes of energy which jump periodically between previously set frequencies. This differs completely from the work of Ameya (9), allowing a simpler system to achieve the same result, just by giving up time.
+These characteristics reveal the main limitation of SDRs for this purpose, which is their bandwidth. The manufacturer specifies a maximum bandwidth of 56~MHz, but in practice the USB link of a common PC limits the sample rate to 30~MS/s, or 40~MS/s with large buffers. To overcome this, the generator emits a single tone that hops periodically between predefined frequencies, and the receiver gathers all the lines in MAX HOLD. This approach differs completely from that of Ameya and Kurokawa~\cite{ameya2015}, and allows a simpler system to achieve the same result at the cost of measurement time.
 
-The SDR based comb generator was set to these parameters:
+The SDR-based comb generator was configured with the following parameters:
 \begin{itemize}
-    \item 96 lines, from 50MHz to 1GHz, one each 10MHz.
-    \item A single tone generates all lines, while the carrier shifts in time.
-    \item 7 seconds of on-time for each tone, and 0.5 seconds with no transmission in between lines.
+    \item 96 lines from 50~MHz to 1~GHz, one every 10~MHz.
+    \item A single tone generates all the lines, while the carrier frequency shifts over time. The tone is placed $S$ below the local oscillator, with $S = 6.25$~MHz at 20~MS/s or $S = 10$~MHz at 30~MS/s.
+    \item An on-time of 7~s for each tone, so that a receiver that sweeps the band in about 3~s captures every line at least twice, with 0.5~s without transmission between lines. A full pass takes 12~min.
 \end{itemize}
 
+The output of the SDR was characterized by cable with a spectrum analyzer, and several impairments were found. Each of them led to a design rule:
+\begin{itemize}
+    \item The local oscillator leaks to the output at $-37$ to $-51$~dBc, depending on the gain, and this leakage does not decrease with the digital amplitude. Therefore, no line is placed on the oscillator, and the tone is offset by $S$.
+    \item An image of the tone appears on the other side of the oscillator, at about $-40$~dBc. Therefore, all the lines are placed on the same side of the oscillator.
+    \item Since the output has no filter, each tone is repeated around the odd harmonics of the oscillator, up to the 17th, at $-9$ to $-28$~dBc (Fig.~\ref{fig:copies}). With $S = 10$~MHz these copies fall on other lines of the comb, where MAX HOLD keeps the level of the line itself, and with $S = 6.25$~MHz they fall between lines, outside the $\pm 1$~MHz window in which each line is read.
+    \item When the total digital amplitude reaches 1, the samples overflow and bursts of spurious lines appear at $-12$~dBc. Therefore, the amplitude is kept below 0.95.
+    \item While the oscillator hops, the tone briefly appears at intermediate frequencies, which MAX HOLD would record as spurious peaks. The 0.5~s pause between lines removes them.
+\end{itemize}
+
+The output of the SDR is not flat either. Without calibration, a comb with equal amplitudes drops 4.7~dB from 50~MHz to 1~GHz. The TX gain, common to all the lines, is linear within 0.3~dB per 10~dB step, and the output compresses 0.4~dB at $+3$~dBm. For this reason, the level of each line is set with its own digital amplitude, which the calibrations of Section~\ref{sec:procedure} adjust line by line. A fixed-line mode, which emits a single line continuously, allows checking that no copy of a strong line masks a weaker one.
+
+% Datos de una captura de la tinySA del EXP-23 (los mismos del TP2)
 \begin{figure}[htbp]
   \centering
-  \fbox{\parbox[c][3cm][c]{0.9\columnwidth}{\centering Figure placeholder\\ (replace with \texttt{\textbackslash includegraphics})}}
-  \caption{Functional block diagram of the proposed system.}
-  \label{fig:block}
+  \begin{tikzpicture}
+    \begin{axis}[espectro, height=4.2cm, xmin=45, xmax=1005, ymin=-70, ymax=15,
+        xlabel={Frequency (MHz)}, ylabel={Level (dBm)},
+        legend style={font=\scriptsize, draw=gray!50, fill=white, at={(0.98,0.96)}, anchor=north east},
+        legend columns=1, legend cell align=left]
+      \addplot[gray!70, line width=0.5pt, forget plot] table[x=f,y=nivel]{fig_copias.dat};
+      % Picos del tono y de sus copias en los armonicos impares del oscilador
+      \addplot[only marks, mark=*, mark size=1.4pt, black] coordinates {
+        (49.3,-3.7) (169.0,-12.8) (269.5,-18.7) (389.2,-21.2) (489.7,-23.5)
+        (609.5,-26.1) (709.9,-28.3) (829.7,-30.8) (930.2,-31.7)};
+      \addlegendentry{Tone and copies}
+      % Imagenes del muestreo, una tasa (15 MS/s) al lado de cada pico anterior
+      \addplot[only marks, mark=square*, mark size=1.3pt, mark options={fill=white, draw=black}] coordinates {
+        (64.2,-36.7) (154.0,-45.7) (284.5,-51.2) (374.3,-54.8) (504.7,-56.1) (594.5,-56.2)};
+      \addlegendentry{Sampling images}
+      \node[font=\scriptsize,anchor=south] at (axis cs:170,-10) {$3C{+}S$};
+      \node[font=\scriptsize,anchor=south] at (axis cs:930,-29) {$17C{-}S$};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Spectrum of a single 50~MHz line, on the left, with the oscillator $C$ at 55~MHz ($S = 5$~MHz), measured by cable over the whole band with a 300~kHz RBW. The dots mark the tone and its copies around the odd harmonics of $C$, from $-9$ to $-28$~dBc. The squares mark the sampling images, one sample rate (15~MS/s) away from them.}
+  \label{fig:copies}
 \end{figure}
-
-Fig.~\ref{fig:block} presents the block diagram of the system.
 
 % ============================================================================
 \section{Verification Procedure}\label{sec:procedure}
 
 \subsection{Overview}
-Text.
+The procedure allows for a periodic verification of the measurement chain, comparing each measurement with that of a reference day, which is assumed to be correct. Since the comb is an intentional emitter, it makes sense to calibrate it against a CISPR~11 limit. In this case, the group~1 class~A limit~\cite{cispr11} was used as a reference level, which makes the verification easier in the long run. At 3~m, this limit is 50~dB$\mu$V/m from 30 to 230~MHz and 57~dB$\mu$V/m from 230~MHz to 1~GHz. Class~A was chosen because it leaves about 20~dB above the noise floor of the receiver, while class~B leaves only 8 to 12~dB above 230~MHz.
+
+The procedure is organized as a master procedure of eight blocks, shown in Fig.~\ref{fig:procV}. The path depends on whether a valid reference pattern already exists for the exact same setup in the same laboratory. If it does not, the comb is calibrated by cable from a flat target of $-33$~dBm, which leaves the lines close to the limit in the chamber, and then by radiation in the chamber to fit the limit. After this calibration, the comb is measured by cable and stored as the pattern, to be reproduced in later verifications. Each block has a pass or fail criterion, and a block that fails does not allow the next one to start.
+
+% PRUEBA: dos versiones del diagrama, vertical (una columna) y horizontal (dos
+% columnas). Queda solo la que elija Martin.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+    \node[pregunta] (q) at (0,0) {Valid\\pattern?};
+    \node[bloque, text width=2.5cm] (c1a) at (-2.0,-1.25) {1a. Conducted calibration\\from flat target};
+    \node[bloque, text width=2.5cm] (c1b) at (2.0,-1.25) {1b. Conducted calibration\\from pattern};
+    \node[bloque, text width=3.4cm] (b2) at (0,-2.35) {2. Setup and receiver};
+    \node[bloque, text width=3.4cm] (b3) at (0,-3.05) {3. Ambient noise};
+    \node[bloque, text width=3.4cm] (b4) at (0,-3.75) {4. SDR self-emission};
+    \node[bloque, text width=2.5cm] (b5) at (-2.0,-5.05) {5. Radiated calibration};
+    \node[bloque, text width=2.5cm] (b6) at (-2.0,-5.75) {6. Reference pattern};
+    \node[bloque, text width=2.5cm] (b7) at (2.0,-5.4) {7. Verification\\measurement};
+    \node[bloque, text width=3.4cm] (b8) at (0,-6.75) {8. Evaluation and record};
+    \draw[flecha] (q.west) -| node[rama, pos=0.25, above] {No} (c1a.north);
+    \draw[flecha] (q.east) -| node[rama, pos=0.25, above] {Yes} (c1b.north);
+    \coordinate (m1) at (0,-1.85);
+    \draw[line width=0.5pt] (c1a.south) |- (m1) -| (c1b.south);
+    \draw[flecha] (m1) -- (b2.north);
+    \draw[flecha] (b2) -- (b3);
+    \draw[flecha] (b3) -- (b4);
+    \coordinate (s1) at (0,-4.5);
+    \draw[line width=0.5pt] (b4.south) -- (s1);
+    \draw[flecha] (s1) -| node[rama, pos=0.25, above] {No} (b5.north);
+    \draw[flecha] (s1) -| node[rama, pos=0.25, above] {Yes} (b7.north);
+    \draw[flecha] (b5) -- (b6);
+    \coordinate (m2) at (0,-6.25);
+    \draw[line width=0.5pt] (b6.south) |- (m2) -| (b7.south);
+    \draw[flecha] (m2) -- (b8.north);
+  \end{tikzpicture}
+  \caption{Master procedure (vertical version). The path depends on whether a valid reference pattern exists for the setup.}
+  \label{fig:procV}
+\end{figure}
+
+\begin{figure*}[htbp]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}
+    \node[pregunta] (q) at (0,0) {Valid\\pattern?};
+    \node[bloque, text width=2.2cm] (c1a) at (2.7,0.6) {1a. Conducted calibration from flat target};
+    \node[bloque, text width=2.2cm] (c1b) at (2.7,-0.6) {1b. Conducted calibration from pattern};
+    \node[bloque, text width=1.7cm] (b2) at (5.35,0) {2. Setup and receiver};
+    \node[bloque, text width=1.7cm] (b3) at (7.45,0) {3. Ambient noise};
+    \node[bloque, text width=1.7cm] (b4) at (9.55,0) {4. SDR self-emission};
+    \node[bloque, text width=1.7cm] (b5) at (11.95,0.6) {5. Radiated calibration};
+    \node[bloque, text width=1.7cm] (b6) at (14.15,0.6) {6. Reference pattern};
+    \node[bloque, text width=1.7cm] (b7) at (13.05,-0.6) {7. Verification measurement};
+    \node[bloque, text width=1.7cm] (b8) at (16.55,0) {8. Evaluation and record};
+    \draw[flecha] (q.north) |- node[rama, pos=0.75, above] {No} (c1a.west);
+    \draw[flecha] (q.south) |- node[rama, pos=0.75, below] {Yes} (c1b.west);
+    \coordinate (m1) at (4.15,0);
+    \draw[line width=0.5pt] (c1a.east) -| (m1) |- (c1b.east);
+    \draw[flecha] (m1) -- (b2.west);
+    \draw[flecha] (b2) -- (b3);
+    \draw[flecha] (b3) -- (b4);
+    \coordinate (s1) at (10.65,0);
+    \draw[line width=0.5pt] (b4.east) -- (s1);
+    \draw[flecha] (s1) |- node[rama, pos=0.75, above] {No} (b5.west);
+    \draw[flecha] (s1) |- node[rama, pos=0.75, below] {Yes} (b7.west);
+    \draw[flecha] (b5) -- (b6);
+    \coordinate (m2) at (15.35,0);
+    \draw[line width=0.5pt] (b6.east) -| (m2) |- (b7.east);
+    \draw[flecha] (m2) -- (b8.west);
+  \end{tikzpicture}}
+  \caption{Master procedure (horizontal version). The path depends on whether a valid reference pattern exists for the setup.}
+  \label{fig:procH}
+\end{figure*}
+
+The SDR is placed on a non-conductive table 0.8~m above the ground plane, with its antenna vertical and the receiving antenna at 3~m. The USB cable always follows the same route and, when possible, the PC should stay outside the chamber. Otherwise, special care must be taken in block~4, looking for spurious emissions generated by the PC. In this case, it was not possible to place the PC outside the chamber.
 
 \subsection{Conducted Calibration}
-Text.
+The conducted calibration is performed outside the chamber, with the output of the SDR connected by cable to a spectrum analyzer. The analyzer and its cable are always the same, since they are part of the reference. Then altering the digital amplitude of each tone, the software corrects the output towards its target level in dBm. If there's no pattern available, then the target is flat. Otherwise the target is the pattern itself. The software reads two captures of complete passes, corrects the amplitudes and checks the result with one more pass. The calibration passes when every line is within $\pm 1$~dB of its target, and it is only valid for the offset $S$, the analyzer and the cable used.
 
 \subsection{Radiated Calibration and Reference Pattern}
-Text.
+The radiated calibration is only performed when no reference pattern exists for this exact setup. With the conducted calibration loaded, the receiver records one complete pass and for each line, the software adds the difference between the limit and the measured level to its target. Then, even though the gain of the whole chain is not constant with frequency, the outputed radiated field matches the target for that exact setup.
 
-\begin{equation}
-  E_{dB\mu V/m} = V_{receiver} + AF + L_{cable} - G_{amp}
-  \label{eq:field}
-\end{equation}
+Finally, outside the chamber, the calibrated comb is measured by cable in two passes, which must be within 0.5~dB for every line. This conducted calibration is stored as the new reference pattern for later verifications.
 
 \subsection{Routine Verification and Acceptance Criterion}
-Text.
+In a routine verification, the comb is first calibrated by cable until it reproduces the pattern within $\pm 1$~dB. Then, in the chamber and with the same geometry, the receiver records one complete pass of 12~min with the peak detector, MAX HOLD and a 120~kHz RBW~\cite{cispr16-1-1}. Before that, the ambient noise must be at least 6~dB below the limit, and the emission of the SDR in pause at least 10~dB below it. Lines less than 10~dB above the noise floor are not evaluated.
+
+For each line, the difference between the measured level and the limit is classified in three ranges. Up to $\pm 3.5$~dB, the chain is considered unchanged. Between $\pm 3.5$ and $\pm 6$~dB, the setup is checked against the reference photographs and the measurement is repeated. Beyond $\pm 6$~dB, the chain has changed and its elements must be investigated.
 
 \subsection{Measurement Uncertainty}
-Text.
+Since the verification is relative to the reference day, only the contributions that change the reading without a change in the chain are considered. The antenna factor, the cable loss and the receiver accuracy cancel out in the comparison. Each contribution has a rectangular distribution with half-width $a$, so $u = a/\sqrt{3}$, and they are combined as the root sum of squares~\cite{gum,cispr16-4-2}. Table~\ref{tab:uncertainty} lists them. The expanded uncertainty is $U = 3.3$~dB with $k = 2$, which defines the $\pm 3.5$~dB range of the criterion, and the sum of the half-widths, 5.9~dB, defines the $\pm 6$~dB range as a worst case.
+
+\begin{table}[htbp]
+  \caption{Uncertainty budget of the verification}
+  \label{tab:uncertainty}
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    Contribution & $a$ (dB) & $u$ (dB) \\
+    \midrule
+    Pattern reproduction by cable        & 1.0 & 0.58 \\
+    Residual of the radiated calibration & 2.0 & 1.15 \\
+    Setup repositioning                  & 1.5 & 0.87 \\
+    Receiver reading                     & 0.5 & 0.29 \\
+    Analyzer and cable stability         & 0.5 & 0.29 \\
+    Ambient noise                        & 0.4 & 0.23 \\
+    \midrule
+    Combined uncertainty $u_c$           &     & 1.62 \\
+    Expanded uncertainty $U$ ($k = 2$)   &     & 3.3 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 % ============================================================================
 \section{Results and Discussion}\label{sec:results}
@@ -162,6 +306,10 @@ Text.
 \bibitem{reader2008} H. C. Reader, D. F. Williams, P. D. Hale, and T. S. Clement, ``Comb-generator characterization,'' \textit{IEEE Trans. Microw. Theory Techn.}, vol. 56, no. 2, pp. 515--521, Feb. 2008, doi: 10.1109/TMTT.2007.914630.
 \bibitem{ameya2015} M. Ameya and S. Kurokawa, ``Development of log-scale comb-generator for EMC emission measurement less than 30~MHz using FPGA-based arbitrary waveform generator,'' IEICE Tech. Rep., PEM2015, Nov. 2015.
 \bibitem{dixe2024} S. Dixe et al., ``Metrological evaluation of software-defined radios (Adalm-Pluto and LimeSDR usb) in radio frequency signal generation,'' \textit{Procedia Comput. Sci.}, vol. 232, pp. 1248--1258, 2024, doi: 10.1016/j.procs.2024.01.123.
+\bibitem{cispr11} \textit{Industrial, Scientific and Medical Equipment, Radio-Frequency Disturbance Characteristics, Limits and Methods of Measurement}, CISPR 11:2024, IEC, Geneva, Switzerland, 2024.
+\bibitem{cispr16-1-1} \textit{Specification for Radio Disturbance and Immunity Measuring Apparatus and Methods, Part 1-1, Measuring Apparatus}, CISPR 16-1-1:2019, IEC, Geneva, Switzerland, 2019.
+\bibitem{gum} \textit{Evaluation of Measurement Data, Guide to the Expression of Uncertainty in Measurement}, JCGM 100:2008, BIPM, Sèvres, France, 2008.
+\bibitem{cispr16-4-2} \textit{Specification for Radio Disturbance and Immunity Measuring Apparatus and Methods, Part 4-2, Uncertainties, Statistics and Limit Modelling, Measurement Instrumentation Uncertainty}, CISPR 16-4-2:2011+A1:2014+A2:2018, IEC, Geneva, Switzerland, 2018.
 \end{thebibliography}
 
 \end{document}
