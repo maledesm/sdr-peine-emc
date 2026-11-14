@@ -44,10 +44,11 @@
 \newenvironment{pasos}[1]{%
   \begingroup\small\setlength{\tabcolsep}{4pt}%
   \begin{longtable}{@{}cL{5.3cm}L{4.5cm}L{4.6cm}@{}}
-    \caption{#1}\\
     \encabezadopasos \endfirsthead
     \encabezadopasos \endhead
-    \bottomrule \endfoot}%
+    \bottomrule \endfoot
+    % el caption va abajo, en el pie de la ultima pagina de la tabla
+    \bottomrule \noalign{\vskip 8pt}\caption{#1}\\ \endlastfoot}%
   {\end{longtable}\endgroup}
 
 % Colores de los graficos: dos series de la paleta de referencia, texto y grilla neutros
