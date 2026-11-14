@@ -49,9 +49,9 @@ electromagnetic compatibility (EMC), radiated emissions, software defined radio 
 \section{Introduction}
 The results of radiated emissions (RE) tests depend not only on the equipment under test (EUT), but on every element of the measurement chain. Each of these elements may drift during its lifetime, and those deviations can only be corrected through periodic calibration, which is often time consuming. In this context, a device that measures how well the calibration is maintained over time is valuable, since it allows the laboratory to recalibrate only when needed.
 
-Comb generators have been widely used for this purpose, since their repeatable line spectrum allows laboratory staff to confirm that the measurement chain is intact~\citapend. However, they can be expensive and require calibration themselves. This was precisely the situation of the EMC laboratory of CETEM, and it is what motivated the procedure presented in this work.
+Comb generators have been widely used for this purpose, since their repeatable line spectrum allows laboratory staff to confirm that the measurement chain is intact~\cite{mullner2007,osabe2000}. However, they can be expensive and require calibration themselves. This was precisely the situation of the EMC laboratory of CETEM, and it is what motivated the procedure presented in this work.
 
-Software defined radios (SDRs) have been applied to many fields involving radiated signals, but their use in EMC is still limited~\citapend. An SDR can reproduce the function of a comb generator at a lower cost, with a simple setup, and can be calibrated by the laboratory itself as often as needed, without depending on an external calibration institution.
+Software defined radios (SDRs) have been applied to many fields involving radiated signals, but their use in EMC is still limited~\cite{spindelberger2022,spindelberger2024,perotoni2022,perotoni2023}. An SDR can reproduce the function of a comb generator at a lower cost, with a simple setup, and can be calibrated by the laboratory itself as often as needed, without depending on an external calibration institution.
 
 The main contributions of this work are:
 \begin{enumerate}
@@ -65,7 +65,7 @@ This work was carried out within the Electromagnetic Compatibility course of the
 % ============================================================================
 \section{State of the Art}\label{sec:state}
 
-Review of previous work, with references in IEEE style~\cite{b1}, \cite{b2}.
+Review of previous work.
 
 \begin{table}[htbp]
   \caption{Comparison with representative implementations}
@@ -137,9 +137,14 @@ Text.
 Text.
 
 % ============================================================================
+% Las referencias van en el orden en que se citan por primera vez
 \begin{thebibliography}{00}
-\bibitem{b1} A. Author, B. Author, and C. Author, ``Title of the paper,'' \textit{Journal Name}, vol. 1, no. 1, pp. 1--10, 2026.
-\bibitem{b2} A. Author, \textit{Title of the Book}. City: Publisher, 2026.
+\bibitem{mullner2007} W. Müllner, A. Kriz, H. Haider, and G. Kolb, ``Conducted and radiated comb generator measurement techniques,'' in \textit{Proc. 7th Int. Symp. Electromagn. Compat. Electromagn. Ecology}, Saint Petersburg, Russia, 2007, pp. 204--207, doi: 10.1109/EMCECO.2007.4371688.
+\bibitem{osabe2000} K. Osabe, T. Komatsuzaki, and K. Tamura, ``Correlation test among EMI measurement sites using a comb generator,'' in \textit{Proc. IEEE Int. Symp. Electromagn. Compat.}, Washington, DC, USA, 2000, doi: 10.1109/ISEMC.2000.874750.
+\bibitem{spindelberger2022} C. Spindelberger and H. Arthaber, ``Improving the performance of direct-conversion SDRs for radiated pre-compliance measurements,'' \textit{IEEE Lett. Electromagn. Compat. Pract. Appl.}, 2022, doi: 10.1109/LEMCPA.2022.3227409.
+\bibitem{spindelberger2024} C. Spindelberger and H. Arthaber, ``Investigating the potential of the low-cost SDR USRP B200mini as an EMI receiver,'' \textit{IEEE Trans. Electromagn. Compat.}, vol. 66, no. 2, pp. 337--350, Apr. 2024, doi: 10.1109/TEMC.2023.3317731.
+\bibitem{perotoni2022} M. B. Perotoni, M. S. Vieira, and K. M. Santos, ``Generation of double-exponential EMC pulses with software-defined radios,'' \textit{Adv. Electromagn.}, vol. 11, no. 3, pp. 50--56, 2022, doi: 10.7716/aem.v11i3.1970.
+\bibitem{perotoni2023} M. B. Perotoni, S. K. Manfrin, and V. F. Silva, ``Software-defined radio applied to a shielding effectiveness measurement,'' \textit{J. Microw. Optoelectron. Electromagn. Appl.}, vol. 22, no. 3, pp. 396--409, Sep. 2023, doi: 10.1590/2179-10742023v22i3274047.
 \end{thebibliography}
 
 \end{document}
