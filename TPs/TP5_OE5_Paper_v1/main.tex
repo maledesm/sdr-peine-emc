@@ -47,6 +47,9 @@
 % Dato pendiente de la ultima medicion: cuadro rojo vacio
 \newcommand{\pendiente}{\fcolorbox{red}{white}{\rule{0pt}{1.4ex}\hspace{2em}}}
 
+% Parte entera pendiente: recuadro rojo con una nota de lo que falta
+\newcommand{\partependiente}[1]{\par\noindent\fcolorbox{red}{white}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\centering\footnotesize\textcolor{red}{#1}}}\par}
+
 \begin{document}
 
 \title{Software Defined Radio-Based Reference Source\\
@@ -79,7 +82,7 @@ gfano@fi.uba.ar}}
 \maketitle
 
 \begin{abstract}
-Abstract text (one paragraph, about 150 to 250 words): problem, proposed system, calibration methodology, experimental validation and main results.
+\partependiente{Pending: abstract, to be written at the end.}
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -312,12 +315,12 @@ This measurement was successful, but it showed that a flat calibration was not e
 Several spurious emissions appeared at carrier frequencies, together with some isolated peaks at 265, 885 and 944~MHz. Their cause was not confirmed. The PC that controlled the SDR was on the table, inside the chamber, and it was kept in exactly the same position for every measurement. Before measuring the comb, the emissions of the PC and of the SDR in pause were measured and compared with the noise floor, and they showed no clear spurious emissions.
 
 \subsection{Final Measurement}
-Text.
+\partependiente{Pending: final measurement with the complete master procedure, comparison with a conventional comb generator and discussion.}
 
 % ============================================================================
 \section{Conclusion}\label{sec:conclusion}
 
-Text.
+\partependiente{Pending: conclusion and future work, after the final measurement.}
 
 % ============================================================================
 % Las referencias van en el orden en que se citan por primera vez
