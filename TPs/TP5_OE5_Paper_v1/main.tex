@@ -93,9 +93,9 @@ electromagnetic compatibility (EMC), radiated emissions, software defined radio 
 \section{Introduction}
 The results of radiated emissions (RE) tests depend not only on the equipment under test (EUT), but on every element of the measurement chain. Each of these elements may drift during its lifetime, and those deviations can only be corrected through periodic calibration, which is often time consuming. In this context, a device that measures how well the calibration is maintained over time is valuable, since it allows the laboratory to recalibrate only when needed.
 
-Comb generators have been widely used for this purpose, since their repeatable line spectrum allows laboratory staff to confirm that the measurement chain is intact~\cite{mullner2007,osabe2000}. However, they can be expensive and require calibration themselves. This was precisely the situation of the EMC laboratory of CETEM, and it is what motivated the procedure presented in this work.
+Comb generators have been widely used for this purpose, since their repeatable line spectrum allows laboratory staff to confirm that the measurement chain is intact~\cite{mullner2007,osabe2000}. However, they can be expensive and require calibration themselves. This was precisely the situation of the EMC laboratory of CETEM (Centro Tecnológico Metalúrgico, Florencio Varela, Argentina), and it is what motivated the procedure presented in this work.
 
-Software defined radios (SDRs) have been applied to many fields involving radiated signals, but their use in EMC is still limited~\cite{spindelberger2022,spindelberger2024,perotoni2022,perotoni2023}. An SDR can reproduce the function of a comb generator at a lower cost, with a simple setup, and can be calibrated by the laboratory itself as often as needed, without depending on an external calibration institution.
+Software defined radios (SDRs) have been applied to many fields involving radiated signals, but their use in EMC is still limited~\cite{spindelberger2022,spindelberger2024,perotoni2022,perotoni2023}. An SDR can reproduce the function of a comb generator at a lower cost, with a simple setup, and can be recalibrated by the laboratory itself as often as needed, reducing the dependence on external calibrations.
 
 The main contributions of this work are:
 \begin{enumerate}
@@ -131,7 +131,7 @@ The SDR-based comb generator was configured with the following parameters:
 
 The output of the SDR was characterized by cable with a spectrum analyzer, and several impairments were found. Each of them led to a design rule:
 \begin{itemize}
-    \item The local oscillator leaks to the output at $-37$ to $-51$~dBc, depending on the gain, and this leakage does not decrease with the digital amplitude. Therefore, no line is placed on the oscillator, and the tone is offset by $S$.
+    \item The local oscillator leaks to the output at $-37$ to $-51$~dBc, depending on the gain, and this leakage does not decrease with the digital amplitude. Therefore, the tone is never generated at the oscillator frequency, but offset by $S$.
     \item An image of the tone appears on the other side of the oscillator, at about $-40$~dBc. Therefore, all the lines are placed on the same side of the oscillator.
     \item Since the output has no filter, each tone is repeated around the odd harmonics of the oscillator, up to the 17th, at $-9$ to $-28$~dBc (Fig.~\ref{fig:copies}). With $S = 10$~MHz these copies fall on other lines of the comb, where MAX HOLD keeps the level of the line itself, and with $S = 6.25$~MHz they fall between lines, outside the $\pm 1$~MHz window in which each line is read.
     \item When the total digital amplitude reaches 1, the samples overflow and bursts of spurious lines appear at $-12$~dBc. Therefore, the amplitude is kept below 0.95.
@@ -214,7 +214,7 @@ The SDR is placed on a non-conductive table 0.8~m above the ground plane, with i
 The conducted calibration is performed outside the chamber, with the output of the SDR connected by cable to a spectrum analyzer. The analyzer and its cable are always the same, since they are part of the reference. By adjusting the digital amplitude of each tone, the software corrects the output towards its target level in dBm. If no pattern is available, the target is flat. Otherwise, the target is the pattern itself. The software reads two captures of complete passes, corrects the amplitudes and checks the result with one more pass. The calibration passes when every line is within $\pm 1$~dB of its target, and it is only valid for the offset $S$, the analyzer and the cable used.
 
 \subsection{Radiated Calibration and Reference Pattern}
-The radiated calibration is only performed when no reference pattern exists for this exact setup. With the conducted calibration loaded, the receiver records one complete pass, and for each line the software adds the difference between the limit and the measured level to its target. In this way, even though the gain of the whole chain is not constant with frequency, the radiated field matches the limit for that exact setup.
+The radiated calibration is only performed when no reference pattern exists for this exact setup. With the conducted calibration loaded, the receiver records one complete pass, and for each line the software adds the difference between the limit and the measured level to its target. In this way, even though the gain of the whole chain is not constant with frequency, the radiated field matches the limit for that exact setup. A verification pass must then leave every line within $\pm 2$~dB of the limit.
 
 Finally, outside the chamber, the calibrated comb is measured by cable in two passes, which must agree within 0.5~dB for every line. This conducted calibration is stored as the new reference pattern for later verifications.
 
@@ -252,7 +252,7 @@ Since the verification is relative to the reference day, only the contributions 
 \section{Results and Discussion}\label{sec:results}
 
 \subsection{Conducted Characterization}
-Before measuring inside the chamber, the comb must go through a conducted calibration. This calibration ensures that all lines fall close to their target and reduces the spread between them. The calibration is accepted when every line falls within $\pm 1$~dB of its target, so several passes may be needed. Table~\ref{tab:conducted} shows the output levels measured by cable during this process.
+Before measuring inside the chamber, the comb must go through a conducted calibration. This calibration ensures that all lines fall close to their target and reduces the spread between them. The calibration is accepted when every line falls within $\pm 1$~dB of its target, so several iterations may be needed. Table~\ref{tab:conducted} shows the output levels measured by cable during this process.
 
 \begin{table}[htbp]
   \caption{Output level of the 96 lines measured by cable}
@@ -265,8 +265,8 @@ Before measuring inside the chamber, the comb must go through a conducted calibr
     Calibration & Min. (dBm) & Max. (dBm) & Spread (dB) & Std. dev. (dB) \\
     \midrule
     None       & $-41.5$ & $-36.8$ & 4.7 & 1.2 \\
-    One pass   & $-34.6$ & $-32.4$ & 2.2 & 0.35 \\
-    Two passes & \pendiente & \pendiente & \pendiente & \pendiente \\
+    One iteration  & $-34.6$ & $-32.4$ & 2.2 & 0.35 \\
+    Two iterations & \pendiente & \pendiente & \pendiente & \pendiente \\
     \bottomrule
   \end{tabular}
 \end{table}
