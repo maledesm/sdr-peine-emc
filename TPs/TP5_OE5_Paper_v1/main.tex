@@ -16,6 +16,7 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{xcolor}
+\usepackage[caption=false,font=footnotesize]{subfig} % subfiguras, como pide IEEEtran
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.16}
 \usetikzlibrary{shapes.geometric, arrows.meta}
@@ -274,9 +275,10 @@ A preliminary measurement was carried out in the semi-anechoic chamber of CETEM,
 % Fotos del 13-10-2026, recortadas y achicadas (originales en CETEM/Fotos)
 \begin{figure*}[htbp]
   \centering
-  \includegraphics[height=4.4cm]{fig_foto_sdr.jpg}\hspace{4mm}%
-  \includegraphics[height=4.4cm]{fig_foto_camara.jpg}
-  \caption{Setup of the preliminary measurement at CETEM. Left, the SDR with its antenna and the PC that controlled it, on the non-conductive table. Right, the chamber with the bilog antenna on the mast in front of the table.}
+  \subfloat[SDR with its antenna and the PC that controlled it, on the non-conductive table.]{\includegraphics[height=4.4cm]{fig_foto_sdr.jpg}\label{fig:photo_sdr}}
+  \hfil
+  \subfloat[Chamber with the bilog antenna on the mast in front of the table.]{\includegraphics[height=4.4cm]{fig_foto_camara.jpg}\label{fig:photo_chamber}}
+  \caption{Setup of the preliminary measurement at CETEM.}
   \label{fig:photos}
 \end{figure*}
 
