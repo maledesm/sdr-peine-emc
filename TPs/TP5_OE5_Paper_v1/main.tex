@@ -43,6 +43,9 @@
 % Cita pendiente, en rojo hasta tener la referencia
 \newcommand{\citapend}{\textcolor{red}{[ref]}}
 
+% Dato pendiente de la ultima medicion: cuadro rojo vacio
+\newcommand{\pendiente}{\fcolorbox{red}{white}{\rule{0pt}{1.4ex}\hspace{2em}}}
+
 \begin{document}
 
 \title{Software Defined Radio-Based Reference Source\\
@@ -245,7 +248,23 @@ Since the verification is relative to the reference day, only the contributions 
 \section{Results and Discussion}\label{sec:results}
 
 \subsection{Conducted Characterization}
-Text.
+Before measuring inside the chamber, the comb must go through a conducted calibration. This calibration ensures that all lines fall close to their target and reduces the spread between them. The calibration is accepted when every line falls within $\pm 1$~dB of its target, so several passes may be needed. Table~\ref{tab:conducted} shows the output levels measured by cable during this process.
+
+\begin{table}[htbp]
+  \caption{Output level of the 96 lines measured by cable}
+  \label{tab:conducted}
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    Calibration & Minimum (dBm) & Maximum (dBm) \\
+    \midrule
+    None       & $-41.5$ & $-36.8$ \\
+    One pass   & $-34.6$ & $-32.4$ \\
+    Two passes & \pendiente & \pendiente \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 
 \subsection{First Measurement Campaign}
