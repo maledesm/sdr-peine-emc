@@ -2,7 +2,7 @@
 % TP5 -- Paper, version 1 (entregable OE5)
 % Formato de EMC Europe: IEEE de congreso (IEEEtran), A4, dos columnas,
 % 6 carillas, en ingles.
-% Revision doble ciego: el autor va anonimo hasta la version final.
+% Con autores. Si EMC Europe pide doble ciego, ver el bloque anonimo comentado.
 % Plantilla armada a partir del paper de referencia de la catedra (solo el
 % formato y la estructura, sin su texto).
 % Compilar con pdfLaTeX (Overleaf: Menu > Compiler > pdfLaTeX).
@@ -18,19 +18,37 @@
 \usepackage{xcolor}
 \usepackage[hidelinks]{hyperref}
 
+% Cita pendiente, en rojo hasta tener la referencia
+\newcommand{\citapend}{\textcolor{red}{[ref]}}
+
 \begin{document}
 
 \title{Software Defined Radio-Based Reference Source\\
 for EMC Radiated Emissions (RE) Verification and\\
 Calibration}
 
-% Version anonima para la revision. En la version final van los autores:
-% \author{\IEEEauthorblockN{Martín Ledesma}
-% \IEEEauthorblockA{Facultad de Ingeniería, Universidad de Buenos Aires\\
-% Buenos Aires, Argentina\\
-% maledesma@fi.uba.ar}}
-\author{\IEEEauthorblockN{Anonymous Submission for Double-Blind Review}
-\IEEEauthorblockA{Author information withheld for peer review}}
+% Autores con el formato de EMC Europe (IEEEtran de congreso, como el paper de
+% Sole-Lloveras et al. de 2023): institucion en cursiva, ciudad y pais, y mail.
+% Sin la facultad, como en el paper de Pablo.
+\author{\IEEEauthorblockN{Martín Ledesma}
+\IEEEauthorblockA{\textit{University of Buenos Aires}\\
+Buenos Aires, Argentina \\
+maledesma@fi.uba.ar}
+\and
+\IEEEauthorblockN{Pablo Carlos Marino Belcaguy}
+\IEEEauthorblockA{\textit{University of Buenos Aires}\\
+Buenos Aires, Argentina \\
+pmarino@fi.uba.ar}
+\and
+\IEEEauthorblockN{Walter Gustavo Fano}
+\IEEEauthorblockA{\textit{University of Buenos Aires}\\
+Buenos Aires, Argentina \\
+gfano@fi.uba.ar}}
+
+% Si EMC Europe 2027 pide revision doble ciego, reemplazar el bloque de arriba
+% por este y anonimizar tambien el CETEM y la UBA en la introduccion:
+% \author{\IEEEauthorblockN{Anonymous Submission for Double-Blind Review}
+% \IEEEauthorblockA{Author information withheld for peer review}}
 
 \maketitle
 
@@ -44,47 +62,43 @@ electromagnetic compatibility (EMC), radiated emissions, software defined radio 
 
 % ============================================================================
 \section{Introduction}
-Results of radiated emissions (RE) tests depend not only on the equipment under test (EUT), but on every element of the measurement chain. Every one of these elements may present variations during its lifetime that can only be corrected by sustained calibrations, which may not be time efficient. In this context a device which measures how well the calibration is maintained through time is useful, in the sense of only calibrating when needed.
+The results of radiated emissions (RE) tests depend not only on the equipment under test (EUT), but on every element of the measurement chain. Each of these elements may drift during its lifetime, and those deviations can only be corrected through periodic calibration, which is often time consuming. In this context, a device that measures how well the calibration is maintained over time is valuable, since it allows the laboratory to recalibrate only when needed.
 
-Comb generators have been used for its repetitive pattern that allows lab workers to make sure that the chain is intact, but these may be expensive and need their own calibration. In this exact situation was the EMC lab of CETEM situated, and it is the reason for the makings of this procedure.
+Comb generators have been widely used for this purpose, since their repeatable line spectrum allows laboratory staff to confirm that the measurement chain is intact~\cite{mullner2007,osabe2000}. However, they can be expensive and require calibration themselves. This was precisely the situation of the EMC laboratory of CETEM, and it is what motivated the procedure presented in this work.
 
-While Software Defined Radios (SDR) have been used for general purposes in the areas of propagated fields, they have yet to strike the EMC area. SDRs allow for cheaper devices that replicate the use case of comb generators, and allow for an easy setup and continuous calibration, without the need of a special institution to do so. 
+Software defined radios (SDRs) have been applied to many fields involving radiated signals, but their use in EMC is still limited~\cite{spindelberger2022,spindelberger2024,perotoni2022,perotoni2023}. An SDR can reproduce the function of a comb generator at a lower cost, with a simple setup, and can be calibrated by the laboratory itself as often as needed, without depending on an external calibration institution.
 
 The main contributions of this work are:
 \begin{enumerate}
-    \item Design rules to get the most out of any SDR.
-    \item Master procedure for RE chain verification, with cabled calibration and radiated calibration for continuous radiated pattern.
-    \item Experimental analysis of the procedure in a real semi-anechoic chamber
+    \item Design rules to get the most out of a general-purpose SDR used as a comb generator.
+    \item A master procedure for RE chain verification, which combines a conducted calibration and a radiated calibration to obtain a radiated reference pattern that can be checked over time.
+    \item An experimental analysis of the procedure in a real semi-anechoic chamber.
 \end{enumerate}
 
-This project was done in the context of the subject \textit{Electromagnetic Compatibility} of the \textit{University of Buenos Aires}.
+This work was carried out within the Electromagnetic Compatibility course of the University of Buenos Aires.
+
+The remainder of this paper is organized as follows. Section~\ref{sec:state} reviews the state of the art. Section~\ref{sec:comb} describes the SDR-based comb generator and Section~\ref{sec:procedure} the verification procedure. Section~\ref{sec:results} presents and discusses the experimental results, and Section~\ref{sec:conclusion} concludes the paper.
 
 % ============================================================================
 \section{State of the Art}\label{sec:state}
 
-Review of previous work, with references in IEEE style~\cite{b1}, \cite{b2}.
+Comb generators are a very common reference source for the verification of EMC measurement chains. Müllner et al.~\cite{mullner2007} describe a procedure in which a comb is measured once as a reference, and later measurements are compared against it. Moreover, comb generators can be used to compare different setups and how they affect the measurements~\cite{osabe2000}, or as the common artefact that makes interlaboratory comparisons of RE possible~\cite{aipu2018}. Still, their output drifts with the environmental conditions, such as temperature, so they need external calibration themselves~\cite{reader2008}.
 
-\begin{table}[htbp]
-  \caption{Comparison with representative implementations}
-  \label{tab:comparison}
-  \centering
-  \begin{tabular}{@{}lcccc@{}}
-    \toprule
-    Work & Tech. & Port. & Prog. & EMC \\
-    \midrule
-    Author (year) & -- & -- & -- & -- \\
-    Author (year) & -- & -- & -- & -- \\
-    This work     & SDR & Yes & Yes & Yes \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-Table~\ref{tab:comparison} summarizes representative implementations.
+The work of Ameya and Kurokawa~\cite{ameya2015} addresses the same problem by synthesizing many lines between 9~kHz and 30~MHz with an FPGA-based arbitrary waveform generator, tuning each line individually and using the device for the periodic check of emission test equipment. SDRs have also been used as signal sources in EMC, to generate test pulses~\cite{perotoni2022} and to measure shielding effectiveness~\cite{perotoni2023}, and their output has been evaluated metrologically as a replacement for laboratory signal generators~\cite{dixe2024}. However, to the best of the authors' knowledge, no work has used an SDR to generate a calibrated comb above 30~MHz and verify an RE measurement chain with it.
 
 % ============================================================================
-\section{Proposed System}\label{sec:proposed}
+\section{SDR-Based Comb Generator}\label{sec:comb}
 
-Architecture and design objectives.
+The proposed comb generator is based on a bladeRF 2.0 micro xA9, a general-purpose SDR which can transmit from 47MHz to 6GHz with a maximum sample rate of 61.44 MS/s. The device is ended in a generic 30cm telescopic antenna and is powered and controlled through USB-3 from a PC, which should in the best case scenario be placed outside of the chamber. Moreover, the software used was developed as an open source project using GNU Radio with gr-osmosdr.
+
+These characteristics show a very problematic limitation of SDRs for this purpose, its limited bandwidth. In this case the manufacturer shows 56MHz of maximum bandwidth, but from testing it was found to be much lower. To surpass this, the generator must be used as localized spikes of energy which jump periodically between previously set frequencies. This differs completely from the work of Ameya (9), allowing a simpler system to achieve the same result, just by giving up time.
+
+The SDR based comb generator was set to these parameters:
+\begin{itemize}
+    \item 96 lines, from 50MHz to 1GHz, one each 10MHz.
+    \item A single tone generates all lines, while the carrier shifts in time.
+    \item 7 seconds of on-time for each tone, and 0.5 seconds with no transmission in between lines.
+\end{itemize}
 
 \begin{figure}[htbp]
   \centering
@@ -96,47 +110,58 @@ Architecture and design objectives.
 Fig.~\ref{fig:block} presents the block diagram of the system.
 
 % ============================================================================
-\section{System Implementation}\label{sec:implementation}
+\section{Verification Procedure}\label{sec:procedure}
 
-Hardware, software and calibration.
+\subsection{Overview}
+Text.
+
+\subsection{Conducted Calibration}
+Text.
+
+\subsection{Radiated Calibration and Reference Pattern}
+Text.
 
 \begin{equation}
   E_{dB\mu V/m} = V_{receiver} + AF + L_{cable} - G_{amp}
   \label{eq:field}
 \end{equation}
 
-% ============================================================================
-\section{Experimental Results}\label{sec:results}
-
-\subsection{First Analysis}
+\subsection{Routine Verification and Acceptance Criterion}
 Text.
 
-\subsection{Second Analysis}
+\subsection{Measurement Uncertainty}
 Text.
 
 % ============================================================================
-\section{Emissions Measurements}\label{sec:emissions}
+\section{Results and Discussion}\label{sec:results}
 
-\subsection{Conducted Emissions}
+\subsection{Conducted Characterization}
 Text.
 
-\subsection{Radiated Emissions}
+\subsection{First Measurement Campaign}
+Text.
+
+\subsection{Final Measurement Campaign}
 Text.
 
 % ============================================================================
-\section{Conclusions}\label{sec:conclusions}
-
-Text.
-
-% ============================================================================
-\section{Future Work}\label{sec:future}
+\section{Conclusion}\label{sec:conclusion}
 
 Text.
 
 % ============================================================================
+% Las referencias van en el orden en que se citan por primera vez
 \begin{thebibliography}{00}
-\bibitem{b1} A. Author, B. Author, and C. Author, ``Title of the paper,'' \textit{Journal Name}, vol. 1, no. 1, pp. 1--10, 2026.
-\bibitem{b2} A. Author, \textit{Title of the Book}. City: Publisher, 2026.
+\bibitem{mullner2007} W. Müllner, A. Kriz, H. Haider, and G. Kolb, ``Conducted and radiated comb generator measurement techniques,'' in \textit{Proc. 7th Int. Symp. Electromagn. Compat. Electromagn. Ecology}, Saint Petersburg, Russia, 2007, pp. 204--207, doi: 10.1109/EMCECO.2007.4371688.
+\bibitem{osabe2000} K. Osabe, T. Komatsuzaki, and K. Tamura, ``Correlation test among EMI measurement sites using a comb generator,'' in \textit{Proc. IEEE Int. Symp. Electromagn. Compat.}, Washington, DC, USA, 2000, vol. 2, pp. 945--948, doi: 10.1109/ISEMC.2000.874750.
+\bibitem{spindelberger2022} C. Spindelberger and H. Arthaber, ``Improving the performance of direct-conversion SDRs for radiated pre-compliance measurements,'' \textit{IEEE Lett. Electromagn. Compat. Pract. Appl.}, vol. 5, no. 1, pp. 22--26, Mar. 2023, doi: 10.1109/LEMCPA.2022.3227409.
+\bibitem{spindelberger2024} C. Spindelberger and H. Arthaber, ``Investigating the potential of the low-cost SDR USRP B200mini as an EMI receiver,'' \textit{IEEE Trans. Electromagn. Compat.}, vol. 66, no. 2, pp. 337--350, Apr. 2024, doi: 10.1109/TEMC.2023.3317731.
+\bibitem{perotoni2022} M. B. Perotoni, M. S. Vieira, and K. M. Santos, ``Generation of double-exponential EMC pulses with software-defined radios,'' \textit{Adv. Electromagn.}, vol. 11, no. 3, pp. 50--56, 2022, doi: 10.7716/aem.v11i3.1970.
+\bibitem{perotoni2023} M. B. Perotoni, S. K. Manfrin, and V. F. Silva, ``Software-defined radio applied to a shielding effectiveness measurement,'' \textit{J. Microw. Optoelectron. Electromagn. Appl.}, vol. 22, no. 3, pp. 396--409, Sep. 2023, doi: 10.1590/2179-10742023v22i3274047.
+\bibitem{aipu2018} R. Aipu, A. Silaghi, A. Buta, P.-M. Nicolae, and A. De Sabata, ``Interlaboratory comparison of radiated emissions in automotive EMC,'' in \textit{Proc. Int. Symp. Electromagn. Compat. (EMC Europe)}, Amsterdam, The Netherlands, 2018, pp. 994--997, doi: 10.1109/EMCEurope.2018.8485018.
+\bibitem{reader2008} H. C. Reader, D. F. Williams, P. D. Hale, and T. S. Clement, ``Comb-generator characterization,'' \textit{IEEE Trans. Microw. Theory Techn.}, vol. 56, no. 2, pp. 515--521, Feb. 2008, doi: 10.1109/TMTT.2007.914630.
+\bibitem{ameya2015} M. Ameya and S. Kurokawa, ``Development of log-scale comb-generator for EMC emission measurement less than 30~MHz using FPGA-based arbitrary waveform generator,'' IEICE Tech. Rep., PEM2015, Nov. 2015.
+\bibitem{dixe2024} S. Dixe et al., ``Metrological evaluation of software-defined radios (Adalm-Pluto and LimeSDR usb) in radio frequency signal generation,'' \textit{Procedia Comput. Sci.}, vol. 232, pp. 1248--1258, 2024, doi: 10.1016/j.procs.2024.01.123.
 \end{thebibliography}
 
 \end{document}
