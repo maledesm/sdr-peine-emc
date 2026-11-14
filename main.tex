@@ -1,12 +1,13 @@
 % ============================================================================
 % TP5 -- Paper, version 1 (entregable OE5)
-% Formato IEEE de congreso (IEEEtran), dos columnas, 8 carillas, en ingles.
+% Formato de EMC Europe: IEEE de congreso (IEEEtran), A4, dos columnas,
+% 6 carillas, en ingles.
 % Revision doble ciego: el autor va anonimo hasta la version final.
 % Plantilla armada a partir del paper de referencia de la catedra (solo el
 % formato y la estructura, sin su texto).
 % Compilar con pdfLaTeX (Overleaf: Menu > Compiler > pdfLaTeX).
 % ============================================================================
-\documentclass[conference]{IEEEtran}
+\documentclass[conference,a4paper]{IEEEtran}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -43,17 +44,20 @@ electromagnetic compatibility (EMC), radiated emissions, software defined radio 
 
 % ============================================================================
 \section{Introduction}
+Results of radiated emissions (RE) tests depend not only on the equipment under test (EUT), but on every element of the measurement chain. Every one of these elements may present variations during its lifetime that can only be corrected by sustained calibrations, which may not be time efficient. In this context a device which measures how well the calibration is maintained through time is useful, in the sense of only calibrating when needed.
 
-HOLA. Problem statement. Contribution of this work.
+Comb generators have been used for its repetitive pattern that allows lab workers to make sure that the chain is intact, but these may be expensive and need their own calibration. In this exact situation was the EMC lab of CETEM situated, and it is the reason for the makings of this procedure.
+
+While Software Defined Radios (SDR) have been used for general purposes in the areas of propagated fields, they have yet to strike the EMC area. SDRs allow for cheaper devices that replicate the use case of comb generators, and allow for an easy setup and continuous calibration, without the need of a special institution to do so. 
 
 The main contributions of this work are:
 \begin{enumerate}
-  \item First contribution.
-  \item Second contribution.
-  \item Third contribution.
+    \item Design rules to get the most out of any SDR.
+    \item Master procedure for RE chain verification, with cabled calibration and radiated calibration for continuous radiated pattern.
+    \item Experimental analysis of the procedure in a real semi-anechoic chamber
 \end{enumerate}
 
-The remainder of this paper is organized as follows. Section~\ref{sec:state} reviews the state of the art. Sections~\ref{sec:proposed} and~\ref{sec:implementation} describe the proposed system and its implementation. Section~\ref{sec:results} presents the experimental results and Section~\ref{sec:emissions} the emissions measurements. Sections~\ref{sec:conclusions} and~\ref{sec:future} present the conclusions and future work.
+This project was done in the context of the subject \textit{Electromagnetic Compatibility} of the \textit{University of Buenos Aires}.
 
 % ============================================================================
 \section{State of the Art}\label{sec:state}
