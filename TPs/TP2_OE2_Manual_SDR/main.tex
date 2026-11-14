@@ -46,7 +46,8 @@
   \begin{longtable}{@{}cL{5.3cm}L{4.5cm}L{4.6cm}@{}}
     \encabezadopasos \endfirsthead
     \encabezadopasos \endhead
-    \bottomrule \endfoot
+    % dos renglones vacios guardan el lugar del caption, asi longtable corta bien la pagina
+    \bottomrule \noalign{\vskip 8pt}\multicolumn{4}{c}{}\\ \multicolumn{4}{c}{}\\ \endfoot
     % el caption va abajo, en el pie de la ultima pagina de la tabla
     \bottomrule \noalign{\vskip 8pt}\caption{#1}\\ \endlastfoot}%
   {\end{longtable}\endgroup}
