@@ -135,6 +135,7 @@
   \bottomrule
 \end{tabular}
 
+\newpage
 \tableofcontents
 \newpage
 
@@ -333,8 +334,6 @@ Lo que puede salir distinto de lo previsto en cada bloque y qué hacer. Un desv�
   \endfoot
   Todos & El programa se cierra solo o da errores de USB & Desenchufar la SDR, esperar un minuto, volver a enchufarla y repetir el bloque desde el principio. \\
   \addlinespace
-  Todos & Otro laboratorio, otra distancia u otro receptor & Es un montaje nuevo y no hay patrón válido. Seguir el camino del No (bloques 1a y 2 a 6) y anotar el cambio. A 10~m se usa la columna de 10~m de la tabla~\ref{tab:limites}. \\
-  \addlinespace
   Todos & El patrón se perdió o no corresponde a la separación, la ganancia o el montaje & No hay patrón válido. Seguir el camino del No (bloques 1a y 2 a 6). \\
   \addlinespace
   1a y 1b & El botón~1 no llega a $\pm 1$~dB después de tres intentos & Revisar el cable y los conectores de la tinySA y repetir desde la primera captura. Si sigue, anotar las líneas fuera de tolerancia, que quedan fuera del criterio. \\
@@ -342,8 +341,6 @@ Lo que puede salir distinto de lo previsto en cada bloque y qué hacer. Un desv�
   1a y 1b & La ventana avisa líneas sin margen & Subir la ganancia de TX a la mínima que muestra, sin pasar de 55~dB. \\
   \addlinespace
   2 & El montaje no coincide con las fotos de referencia & Reponerlo como en las fotos. Si cambió la antena transmisora, su posición, las alturas o el recorrido del USB, el patrón deja de ser válido. Volver a empezar por el camino del No. \\
-  \addlinespace
-  2 & El receptor tiene otro transductor, atenuador o preamplificador & Volver a los valores de la referencia. Si el transductor de la referencia no está, anotar cuál se usó. \\
   \addlinespace
   3 & El fondo queda a menos de 6~dB del límite & Buscar la fuente, por ejemplo equipos encendidos dentro de la cámara o la puerta mal cerrada. Si sigue, anotar las frecuencias. Las líneas a menos de 10~dB del fondo no cuentan. \\
   \addlinespace
@@ -749,7 +746,7 @@ El ruido de fondo vale 0,4~dB. Una línea que está 10~dB sobre el piso suma su 
 \clearpage
 \section{As run}\label{an:asrun}
 
-Para imprimir y llevar al laboratorio. Se completa a mano durante el ensayo, tildando cada paso y anotando los valores, los desvíos y el resultado de cada bloque. Queda guardado con el registro.
+Para imprimir y llevar al laboratorio. Se completa a mano durante el ensayo.
 
 \subsection*{Datos del ensayo}
 
@@ -787,7 +784,7 @@ Para imprimir y llevar al laboratorio. Se completa a mano durante el ensayo, til
 \noindent Resultado del ensayo \quad \caja~Conforme \quad \caja~Revisar \quad \caja~No conforme
 
 \vspace{10mm}
-\noindent Firma del operador \campo{5cm} \hfill Firma del laboratorio \campo{5cm}
+\noindent Firma del operador \campo{3cm} \hfill Firma del laboratorio \campo{3cm}
 
 % ----------------------------------------------------------------------------
 \clearpage
@@ -980,8 +977,6 @@ Siempre. Sin patrón válido solo se registra.
 \begin{table}[H]
   \centering
   \footnotesize
-  \caption{Planilla de niveles por línea. Se imprime una por polarización.}
-  \label{tab:planilla}
   Polarización: \underline{\hspace{2cm}} \qquad Altura de calibración: \underline{\hspace{2cm}} \qquad Fecha: \underline{\hspace{3cm}}
 
   \vspace{6pt}
@@ -1041,6 +1036,8 @@ Siempre. Sin patrón válido solo se registra.
     520 & 57 &  &  &  &  &  & 1000 & 57 &  &  &  &  &  \\
     \hline
   \end{tabular}
+  \caption{Planilla de niveles por línea. Se imprime una por polarización.}
+  \label{tab:planilla}
 \end{table}
 
 \end{document}
