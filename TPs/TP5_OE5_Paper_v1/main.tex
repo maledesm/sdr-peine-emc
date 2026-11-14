@@ -89,7 +89,16 @@ The work of Ameya and Kurokawa~\cite{ameya2015} addresses the same problem by sy
 % ============================================================================
 \section{SDR-Based Comb Generator}\label{sec:comb}
 
-Text.
+The proposed comb generator is based on a bladeRF 2.0 micro xA9, a general-purpose SDR which can transmit from 47MHz to 6GHz with a maximum sample rate of 61.44 MS/s. The device is ended in a generic 30cm telescopic antenna and is powered and controlled through USB-3 from a PC, which should in the best case scenario be placed outside of the chamber. Moreover, the software used was developed as an open source project using GNU Radio with gr-osmosdr.
+
+These characteristics show a very problematic limitation of SDRs for this purpose, its limited bandwidth. In this case the manufacturer shows 56MHz of maximum bandwidth, but from testing it was found to be much lower. To surpass this, the generator must be used as localized spikes of energy which jump periodically between previously set frequencies. This differs completely from the work of Ameya (9), allowing a simpler system to achieve the same result, just by giving up time.
+
+The SDR based comb generator was set to these parameters:
+\begin{itemize}
+    \item 96 lines, from 50MHz to 1GHz, one each 10MHz.
+    \item A single tone generates all lines, while the carrier shifts in time.
+    \item 7 seconds of on-time for each tone, and 0.5 seconds with no transmission in between lines.
+\end{itemize}
 
 \begin{figure}[htbp]
   \centering
