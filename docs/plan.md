@@ -54,7 +54,7 @@ Procedimiento escrito, por ahora sin mediciones, con la SDR como instrumento o g
 - [ ] Blindaje de la SDR para irradiarla con campo fuerte (idea: cubo de ferritas del CETEM, a definir).
 
 ### TP5 · OE5 · Paper, versión 1
-Título tentativo: "Preverificaciones de RE con comb generator a base de SDR". En inglés, formato IEEE, 8 carillas. Modelo: Romero Espinoza et al., en [`bibliografia/2_Generadores_Peine/`](../bibliografia/2_Generadores_Peine/).
+Título tentativo: "Preverificaciones de RE con comb generator a base de SDR". En inglés y en 6 carillas, con el formato de EMC Europe (IEEE de congreso en A4, decidido el 14-11). Modelo de estilo: Romero Espinoza et al., en [`bibliografia/2_Generadores_Peine/`](../bibliografia/2_Generadores_Peine/). Modelo de formato: Solé-Lloveras et al., EMC Europe 2023, en [`bibliografia/6_Extra/`](../bibliografia/6_Extra/). Se escribe dando por hecha una última medición con todo el Master Procedure, y lo que dependa de ella queda en un cuadro rojo vacío.
 - [ ] Integrar todo lo hecho: propuesta, teoría, metodología, cuidados e innovación (los tres ejercicios de la fase 2 como trabajo en curso), con la metodología ABP.
 - [ ] Al menos 20 referencias de valor ([bibliografia.md](bibliografia.md)): normas (CISPR 11, CISPR 16, IEC 61000-4-3, MIL-STD-461, ECSS-E-ST-20), artículos, datasheets (bladeRF 2.0 micro, AD9361) y manuales (tinySA, receptor R&S).
 - [ ] Confirmar en IEEE Xplore que no hay trabajos iguales y consultar al INTI el alcance de su calibración en EMC.

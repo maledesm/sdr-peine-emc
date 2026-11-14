@@ -28,6 +28,12 @@ Resumen cronológico de lo hecho: visitas, reuniones, experimentos y decisiones.
 | 21-10-2026 | Los siete TPs quedan vinculados con sus proyectos de Overleaf. |
 | 22-10-2026 | EXP-28: el flujo del EXP-27 con objetivo plano, botones Reiniciar, conducida, irradiada con una sola traza y patrón, más versiones de casa y demo, probadas sin la placa. Martín confirma que el receptor del CETEM barra la banda en unos 3 s. Versión 2.2 del TP1, sin repeticiones (de 16 a 12 páginas). |
 | 26-10-2026 | Versión 2.3 del TP1: incertidumbre simplificada en dB, relativa al día de referencia (U = 3,3 dB), verificación irradiada en ±2 dB y criterio de conformidad en ±3,5 dB. TP2 rehecho como manual de la xA9 como instrumento de RF (versión 2.0), sin repetir el TP1 y con gráficos de mediciones propias. Versión 1.0 del TP3, el reporte de las mediciones de casa y del CETEM, con la comparación contra CISPR 11 pendiente de diciembre. |
+| 27-10-2026 | Primera corrida del TP6 con Alejandro Catonar, la impedancia de transferencia de dos puntas de corriente caseras (circular y cuadrada) de 10 kHz a 150 MHz. |
+| 30-10-2026 | Correcciones de revisión en TP1, TP2 y TP6. En el TP1 vuelve la pasada de verificación de la calibración irradiada, de donde sale la tolerancia de 2 dB. |
+| 05-11-2026 | Versión 3.0 del TP1 como Master Procedure, según las correcciones de Pablo Marino Belcaguy. El diagrama de bloques depende de una sola pregunta, si hay patrón válido para el montaje, y suma tablas de resultado y de desvíos, anexos por bloque y un as run para imprimir. Versión 3.0 del TP2 como procedimiento funcional, con 16 pasos de pasa o falla en seis etapas. |
+| 06-11-2026 | Segunda corrida del TP6, para medir la repetibilidad. |
+| 07-11-2026 | TP6 terminado. La zona plana vale 3,3 dBΩ en la punta circular y 7,5 dBΩ en la cuadrada, con diferencias entre corridas de 0,9 y 0,3 dB. El rango útil llega a 50 MHz en la circular y a 35,5 MHz en la cuadrada, y las dos fallan cerca de 60 MHz, probablemente por el montaje. |
+| 14-11-2026 | Caption debajo de todas las tablas de TP1 y TP2, con un arreglo para que las tablas largas corten bien de página. Empieza la redacción del paper, sección por sección. Va en el TP5, en inglés y en 6 carillas, con el formato de EMC Europe (IEEE de congreso en A4). |
 
 ## Etapas
 

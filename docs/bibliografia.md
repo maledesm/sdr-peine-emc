@@ -58,6 +58,10 @@ PDF en [`bibliografia/`](../bibliografia/): las carpetas 1 a 5 tienen los 20 pri
 - Aipu et al., 2018. DOI 10.1109/EMCEurope.2018.8485018.
 - Tas et al., 2020, para RS. DOI 10.1109/EMCEurope48519.2020.9245638.
 
+### Formato de EMC Europe
+- Solé-Lloveras et al., 2023. Emisiones radiadas en el lugar con medición en el dominio del tiempo, EMC Europe 2023. Versión final de los autores en Zenodo (CC BY 4.0), DOI 10.5281/zenodo.8375102. Sirve de modelo de formato, con IEEEtran de congreso en A4 y 6 páginas.
+- Figueirinhas et al., 2024. Peines como radiadores de referencia para medir eficacia de blindaje, EMC Europe 2024. DOI 10.1109/EMCEurope59828.2024.10722536. A4, 5 páginas, con resultados y discusión en una sola sección y la conclusión con el trabajo futuro adentro.
+
 ### Lazo cerrado
 - Li et al., 2015. DOI 10.1109/TBC.2015.2465138.
 - Xiong et al., 2017. arXiv 1711.09311.
