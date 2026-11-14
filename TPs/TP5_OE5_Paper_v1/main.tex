@@ -269,7 +269,41 @@ Before measuring inside the chamber, the comb must go through a conducted calibr
 
 
 \subsection{Preliminary Measurement}
-A preliminary measurement was carried out in the semi-anechoic chamber of CETEM, with an R\&S ESR-7 receiver, a bilog antenna at 3~m, a 120~kHz RBW and the peak detector with MAX HOLD. It was intended as a proof of concept, with only 24 lines between 60 and 980~MHz, calibrated only by cable so that every tone reached 0~dBm. All lines were received at three different antenna heights, and with the antenna at 1~m they stood at least 30~dB above the emission of the SDR in pause.
+A preliminary measurement was carried out in the semi-anechoic chamber of CETEM, with an R\&S ESR-7 receiver, a bilog antenna at 3~m, a 120~kHz RBW and the peak detector with MAX HOLD (Fig.~\ref{fig:photos}). It was intended as a proof of concept, with only 24 lines between 60 and 980~MHz, calibrated only by cable so that every tone reached 0~dBm. All lines were received at three different antenna heights, and with the antenna at 1~m they stood at least 30~dB above the emission of the SDR in pause (Fig.~\ref{fig:prelim}).
+
+% Fotos del 13-10-2026, recortadas y achicadas (originales en CETEM/Fotos)
+\begin{figure*}[htbp]
+  \centering
+  \includegraphics[height=4.4cm]{fig_foto_sdr.jpg}\hspace{4mm}%
+  \includegraphics[height=4.4cm]{fig_foto_camara.jpg}
+  \caption{Setup of the preliminary measurement at CETEM. Left, the SDR with its antenna and the PC that controlled it, on the non-conductive table. Right, the chamber with the bilog antenna on the mast in front of the table.}
+  \label{fig:photos}
+\end{figure*}
+
+% Datos del receptor del CETEM, antena a 1 m en vertical (los mismos del TP3)
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[espectro, height=4.2cm, xmin=30, xmax=1000, ymin=20, ymax=110,
+        xlabel={Frequency (MHz)}, ylabel={Level (dB$\mu$V/m)},
+        legend style={font=\scriptsize, draw=none, fill=none, at={(0.5,1.03)}, anchor=south},
+        legend columns=3]
+      \addplot[gray!55, line width=0.5pt] table[x=f,y=antena]{fig_preliminar.dat};
+      \addlegendentry{Comb on\quad}
+      \addplot[black, line width=0.5pt] table[x=f,y=pausa]{fig_preliminar.dat};
+      \addlegendentry{SDR in pause\quad}
+      % Pico de cada una de las 24 lineas esperadas (maximo a +-1,5 MHz)
+      \addplot[only marks, mark=*, mark size=1.3pt, black] coordinates {
+        (60.5,76.31) (99.5,75.73) (140.5,83.29) (180.5,89.34) (219.5,84.95) (260.5,90.26)
+        (300.5,92.19) (339.5,95.22) (380.5,93.69) (420.5,92.79) (459.5,90.64) (500.5,89.05)
+        (540.5,88.35) (579.5,85.73) (620.5,86.41) (660.5,82.92) (699.5,81.08) (740.5,85.53)
+        (780.5,80.51) (819.5,80.03) (860.5,76.63) (900.5,84.11) (939.5,89.04) (980.5,87.38)};
+      \addlegendentry{Comb lines}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Preliminary measurement with the receiving antenna at 1~m, in vertical polarization. The dots mark the 24 comb lines, and any other peak above the floor of the SDR in pause is a spurious emission.}
+  \label{fig:prelim}
+\end{figure}
 
 This measurement was successful, but it showed that a flat calibration was not enough, since the spread introduced by the antenna factor, the chamber and the ground reflection was far greater than expected. Even though the lines deviated within 1.1~dB by cable, their received levels spread over 19.5 to 26.5~dB, depending on the antenna height. The reading was also very sensitive to the geometry and to the placement of every device and antenna, as expected. These results led to the radiated calibration against the limit and to the fixed geometry described in Section~\ref{sec:procedure}.
 
