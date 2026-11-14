@@ -89,16 +89,27 @@ The work of Ameya and Kurokawa~\cite{ameya2015} addresses the same problem by sy
 % ============================================================================
 \section{SDR-Based Comb Generator}\label{sec:comb}
 
-The proposed comb generator is based on a bladeRF 2.0 micro xA9, a general-purpose SDR which can transmit from 47MHz to 6GHz with a maximum sample rate of 61.44 MS/s. The device is ended in a generic 30cm telescopic antenna and is powered and controlled through USB-3 from a PC, which should in the best case scenario be placed outside of the chamber. Moreover, the software used was developed as an open source project using GNU Radio with gr-osmosdr.
+The proposed comb generator is based on a bladeRF 2.0 micro xA9, a general-purpose SDR that can transmit from 47~MHz to 6~GHz with a maximum sample rate of 61.44~MS/s. The device is fitted with a generic 30~cm telescopic antenna and is powered and controlled through USB~3 from a PC, which should preferably be placed outside the chamber. The control software was developed in GNU Radio with the gr-osmosdr blocks, both of which are open source.
 
-These characteristics show a very problematic limitation of SDRs for this purpose, its limited bandwidth. In this case the manufacturer shows 56MHz of maximum bandwidth, but from testing it was found to be much lower. To surpass this, the generator must be used as localized spikes of energy which jump periodically between previously set frequencies. This differs completely from the work of Ameya (9), allowing a simpler system to achieve the same result, just by giving up time.
+These characteristics reveal the main limitation of SDRs for this purpose, which is their bandwidth. The manufacturer specifies a maximum bandwidth of 56~MHz, but in practice the USB link of a common PC limits the sample rate to 30~MS/s, or 40~MS/s with large buffers. To overcome this, the generator emits a single tone that hops periodically between predefined frequencies, and the receiver gathers all the lines in MAX HOLD. This approach differs completely from that of Ameya and Kurokawa~\cite{ameya2015}, and allows a simpler system to achieve the same result at the cost of measurement time.
 
-The SDR based comb generator was set to these parameters:
+The SDR-based comb generator was configured with the following parameters:
 \begin{itemize}
-    \item 96 lines, from 50MHz to 1GHz, one each 10MHz.
-    \item A single tone generates all lines, while the carrier shifts in time.
-    \item 7 seconds of on-time for each tone, and 0.5 seconds with no transmission in between lines.
+    \item 96 lines from 50~MHz to 1~GHz, one every 10~MHz.
+    \item A single tone generates all the lines, while the carrier frequency shifts over time. The tone is placed $S$ below the local oscillator, with $S = 6.25$~MHz at 20~MS/s or $S = 10$~MHz at 30~MS/s.
+    \item An on-time of 7~s for each tone, so that a receiver that sweeps the band in about 3~s captures every line at least twice, with 0.5~s without transmission between lines. A full pass takes 12~min.
 \end{itemize}
+
+The output of the SDR was characterized by cable with a spectrum analyzer, and several impairments were found. Each of them led to a design rule:
+\begin{itemize}
+    \item The local oscillator leaks to the output at $-37$ to $-51$~dBc, depending on the gain, and this leakage does not decrease with the digital amplitude. Therefore, no line is placed on the oscillator, and the tone is offset by $S$.
+    \item An image of the tone appears on the other side of the oscillator, at about $-40$~dBc. Therefore, all the lines are placed on the same side of the oscillator.
+    \item Since the output has no filter, each tone is repeated around the odd harmonics of the oscillator, up to the 17th, at $-9$ to $-28$~dBc. With $S = 10$~MHz these copies fall on other lines of the comb, where MAX HOLD keeps the level of the line itself, and with $S = 6.25$~MHz they fall between lines, outside the $\pm 1$~MHz window in which each line is read.
+    \item When the total digital amplitude reaches 1, the samples overflow and bursts of spurious lines appear at $-12$~dBc. Therefore, the amplitude is kept below 0.95.
+    \item While the oscillator hops, the tone briefly appears at intermediate frequencies, which MAX HOLD would record as spurious peaks. The 0.5~s pause between lines removes them.
+\end{itemize}
+
+The output of the SDR is not flat either. Without calibration, a comb with equal amplitudes drops 4.7~dB from 50~MHz to 1~GHz. The TX gain, common to all the lines, is linear within 0.3~dB per 10~dB step, and the output compresses 0.4~dB at $+3$~dBm. For this reason, the level of each line is set with its own digital amplitude, which the calibrations of Section~\ref{sec:procedure} adjust line by line. A fixed-line mode, which emits a single line continuously, allows checking that no copy of a strong line masks a weaker one.
 
 \begin{figure}[htbp]
   \centering
