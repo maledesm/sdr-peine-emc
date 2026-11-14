@@ -18,6 +18,9 @@
 \usepackage{xcolor}
 \usepackage[hidelinks]{hyperref}
 
+% Cita pendiente, en rojo hasta tener la referencia
+\newcommand{\citapend}{\textcolor{red}{[ref]}}
+
 \begin{document}
 
 \title{Software Defined Radio-Based Reference Source\\
@@ -44,20 +47,20 @@ electromagnetic compatibility (EMC), radiated emissions, software defined radio 
 
 % ============================================================================
 \section{Introduction}
-Results of radiated emissions (RE) tests depend not only on the equipment under test (EUT), but on every element of the measurement chain. Every one of these elements may present variations during its lifetime that can only be corrected by sustained calibrations, which may not be time efficient. In this context a device which measures how well the calibration is maintained through time is useful, in the sense of only calibrating when needed.
+The results of radiated emissions (RE) tests depend not only on the equipment under test (EUT), but on every element of the measurement chain. Each of these elements may drift during its lifetime, and those deviations can only be corrected through periodic calibration, which is often time consuming. In this context, a device that measures how well the calibration is maintained over time is valuable, since it allows the laboratory to recalibrate only when needed.
 
-Comb generators have been used for its repetitive pattern that allows lab workers to make sure that the chain is intact, but these may be expensive and need their own calibration. In this exact situation was the EMC lab of CETEM situated, and it is the reason for the makings of this procedure.
+Comb generators have been widely used for this purpose, since their repeatable line spectrum allows laboratory staff to confirm that the measurement chain is intact~\citapend. However, they can be expensive and require calibration themselves. This was precisely the situation of the EMC laboratory of CETEM, and it is what motivated the procedure presented in this work.
 
-While Software Defined Radios (SDR) have been used for general purposes in the areas of propagated fields, they have yet to strike the EMC area. SDRs allow for cheaper devices that replicate the use case of comb generators, and allow for an easy setup and continuous calibration, without the need of a special institution to do so. 
+Software defined radios (SDRs) have been applied to many fields involving radiated signals, but their use in EMC is still limited~\citapend. An SDR can reproduce the function of a comb generator at a lower cost, with a simple setup, and can be calibrated by the laboratory itself as often as needed, without depending on an external calibration institution.
 
 The main contributions of this work are:
 \begin{enumerate}
-    \item Design rules to get the most out of any SDR.
-    \item Master procedure for RE chain verification, with cabled calibration and radiated calibration for continuous radiated pattern.
-    \item Experimental analysis of the procedure in a real semi-anechoic chamber
+    \item Design rules to get the most out of a general-purpose SDR used as a comb generator.
+    \item A master procedure for RE chain verification, which combines a conducted calibration and a radiated calibration to obtain a radiated reference pattern that can be checked over time.
+    \item An experimental analysis of the procedure in a real semi-anechoic chamber.
 \end{enumerate}
 
-This project was done in the context of the subject \textit{Electromagnetic Compatibility} of the \textit{University of Buenos Aires}.
+This work was carried out within the Electromagnetic Compatibility course of the University of Buenos Aires.
 
 % ============================================================================
 \section{State of the Art}\label{sec:state}
