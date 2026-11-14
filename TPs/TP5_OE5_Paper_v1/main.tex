@@ -129,14 +129,26 @@ The output of the SDR is not flat either. Without calibration, a comb with equal
   \centering
   \begin{tikzpicture}
     \begin{axis}[espectro, xmin=45, xmax=1005, ymin=-70, ymax=5,
-        xlabel={Frequency (MHz)}, ylabel={Level (dBm)}]
-      \addplot[black] table[x=f,y=nivel]{fig_copias.dat};
+        xlabel={Frequency (MHz)}, ylabel={Level (dBm)},
+        legend style={font=\scriptsize, draw=none, fill=none, at={(0.5,1.03)}, anchor=south},
+        legend columns=-1, legend cell align=left]
+      \addplot[gray!70, line width=0.5pt] table[x=f,y=nivel]{fig_copias.dat};
+      \addlegendentry{Spectrum\quad}
+      % Picos del tono y de sus copias en los armonicos impares del oscilador
+      \addplot[only marks, mark=*, mark size=1.4pt, black] coordinates {
+        (49.3,-3.7) (169.0,-12.8) (269.5,-18.7) (389.2,-21.2) (489.7,-23.5)
+        (609.5,-26.1) (709.9,-28.3) (829.7,-30.8) (930.2,-31.7)};
+      \addlegendentry{Tone and copies\quad}
+      % Imagenes del muestreo, una tasa (15 MS/s) al lado de cada pico anterior
+      \addplot[only marks, mark=square*, mark size=1.3pt, mark options={fill=white, draw=black}] coordinates {
+        (64.2,-36.7) (154.0,-45.7) (284.5,-51.2) (374.3,-54.8) (504.7,-56.1) (594.5,-56.2)};
+      \addlegendentry{Sampling images}
       \node[font=\scriptsize,anchor=south] at (axis cs:170,-11) {$3C{+}S$};
       \node[font=\scriptsize,anchor=south] at (axis cs:270,-17) {$5C{-}S$};
       \node[font=\scriptsize,anchor=south] at (axis cs:930,-30) {$17C{-}S$};
     \end{axis}
   \end{tikzpicture}
-  \caption{Spectrum of a single 50~MHz line, on the left, with the oscillator $C$ at 55~MHz ($S = 5$~MHz), measured by cable over the whole band with a 300~kHz RBW. The copies around the odd harmonics of $C$ range from $-9$ to $-28$~dBc.}
+  \caption{Spectrum of a single 50~MHz line, on the left, with the oscillator $C$ at 55~MHz ($S = 5$~MHz), measured by cable over the whole band with a 300~kHz RBW. The dots mark the tone and its copies around the odd harmonics of $C$, from $-9$ to $-28$~dBc. The squares mark the sampling images, one sample rate (15~MS/s) away from them.}
   \label{fig:copies}
 \end{figure}
 
