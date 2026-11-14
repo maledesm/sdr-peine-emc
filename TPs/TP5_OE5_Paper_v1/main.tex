@@ -16,7 +16,20 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
 \usepackage[hidelinks]{hyperref}
+
+% Graficos en blanco y negro: varias series con distinto tipo de linea y gris
+\pgfplotsset{
+  espectro/.style={
+    width=\columnwidth, height=3.6cm, scale only axis=false,
+    grid=major, grid style={gray!30, line width=0.3pt},
+    tick label style={font=\scriptsize},
+    label style={font=\footnotesize},
+    every axis plot/.append style={line width=0.6pt},
+  }
+}
 
 % Cita pendiente, en rojo hasta tener la referencia
 \newcommand{\citapend}{\textcolor{red}{[ref]}}
@@ -104,21 +117,28 @@ The output of the SDR was characterized by cable with a spectrum analyzer, and s
 \begin{itemize}
     \item The local oscillator leaks to the output at $-37$ to $-51$~dBc, depending on the gain, and this leakage does not decrease with the digital amplitude. Therefore, no line is placed on the oscillator, and the tone is offset by $S$.
     \item An image of the tone appears on the other side of the oscillator, at about $-40$~dBc. Therefore, all the lines are placed on the same side of the oscillator.
-    \item Since the output has no filter, each tone is repeated around the odd harmonics of the oscillator, up to the 17th, at $-9$ to $-28$~dBc. With $S = 10$~MHz these copies fall on other lines of the comb, where MAX HOLD keeps the level of the line itself, and with $S = 6.25$~MHz they fall between lines, outside the $\pm 1$~MHz window in which each line is read.
+    \item Since the output has no filter, each tone is repeated around the odd harmonics of the oscillator, up to the 17th, at $-9$ to $-28$~dBc (Fig.~\ref{fig:copies}). With $S = 10$~MHz these copies fall on other lines of the comb, where MAX HOLD keeps the level of the line itself, and with $S = 6.25$~MHz they fall between lines, outside the $\pm 1$~MHz window in which each line is read.
     \item When the total digital amplitude reaches 1, the samples overflow and bursts of spurious lines appear at $-12$~dBc. Therefore, the amplitude is kept below 0.95.
     \item While the oscillator hops, the tone briefly appears at intermediate frequencies, which MAX HOLD would record as spurious peaks. The 0.5~s pause between lines removes them.
 \end{itemize}
 
 The output of the SDR is not flat either. Without calibration, a comb with equal amplitudes drops 4.7~dB from 50~MHz to 1~GHz. The TX gain, common to all the lines, is linear within 0.3~dB per 10~dB step, and the output compresses 0.4~dB at $+3$~dBm. For this reason, the level of each line is set with its own digital amplitude, which the calibrations of Section~\ref{sec:procedure} adjust line by line. A fixed-line mode, which emits a single line continuously, allows checking that no copy of a strong line masks a weaker one.
 
+% Datos de una captura de la tinySA del EXP-23 (los mismos del TP2)
 \begin{figure}[htbp]
   \centering
-  \fbox{\parbox[c][3cm][c]{0.9\columnwidth}{\centering Figure placeholder\\ (replace with \texttt{\textbackslash includegraphics})}}
-  \caption{Functional block diagram of the proposed system.}
-  \label{fig:block}
+  \begin{tikzpicture}
+    \begin{axis}[espectro, xmin=45, xmax=1005, ymin=-70, ymax=5,
+        xlabel={Frequency (MHz)}, ylabel={Level (dBm)}]
+      \addplot[black] table[x=f,y=nivel]{fig_copias.dat};
+      \node[font=\scriptsize,anchor=south] at (axis cs:170,-11) {$3C{+}S$};
+      \node[font=\scriptsize,anchor=south] at (axis cs:270,-17) {$5C{-}S$};
+      \node[font=\scriptsize,anchor=south] at (axis cs:930,-30) {$17C{-}S$};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Spectrum of a single 50~MHz line, on the left, with the oscillator $C$ at 55~MHz ($S = 5$~MHz), measured by cable over the whole band with a 300~kHz RBW. The copies around the odd harmonics of $C$ range from $-9$ to $-28$~dBc.}
+  \label{fig:copies}
 \end{figure}
-
-Fig.~\ref{fig:block} presents the block diagram of the system.
 
 % ============================================================================
 \section{Verification Procedure}\label{sec:procedure}
