@@ -33,7 +33,7 @@ Resumen cronológico de lo hecho: visitas, reuniones, experimentos y decisiones.
 | 05-11-2026 | Versión 3.0 del TP1 como Master Procedure, según las correcciones de Pablo Marino Belcaguy. El diagrama de bloques depende de una sola pregunta, si hay patrón válido para el montaje, y suma tablas de resultado y de desvíos, anexos por bloque y un as run para imprimir. Versión 3.0 del TP2 como procedimiento funcional, con 16 pasos de pasa o falla en seis etapas. |
 | 06-11-2026 | Segunda corrida del TP6, para medir la repetibilidad. |
 | 07-11-2026 | TP6 terminado. La zona plana vale 3,3 dBΩ en la punta circular y 7,5 dBΩ en la cuadrada, con diferencias entre corridas de 0,9 y 0,3 dB. El rango útil llega a 50 MHz en la circular y a 35,5 MHz en la cuadrada, y las dos fallan cerca de 60 MHz, probablemente por el montaje. |
-| 14-11-2026 | Caption debajo de todas las tablas de TP1 y TP2, con un arreglo para que las tablas largas corten bien de página. Empieza la redacción del paper, sección por sección. Va en el TP5, en inglés y en 6 carillas, con el formato de EMC Europe (IEEE de congreso en A4). |
+| 14-11-2026 | Caption debajo de todas las tablas de TP1 y TP2, con un arreglo para que las tablas largas corten bien de página. Empieza la redacción del paper, sección por sección. Va en el TP5, en inglés y en 6 carillas, con el formato de EMC Europe (IEEE de congreso en A4). La medición del 13-10 pasa a ser la preliminar, la que mostró que un peine plano por cable no alcanza y dio origen a la calibración irradiada. En la medición final se compara la SDR con el Comb generator solo en lo irradiado, por la desviación de cada línea respecto de su media y no por el nivel. |
 
 ## Etapas
 

@@ -88,6 +88,7 @@ Evolución del TP5 para revisión de pares: resultados, pros y contras, simulaci
 - [ ] Piso de ruido en horizontal y polarización horizontal con el monopolo de costado (el fabricante desaconseja acostar el peine).
 - [ ] Mediciones estandarizadas de la variación con la altura y la frecuencia.
 - [ ] Confirmar si el silencio estaba activado el 13-10 y cómo toma las trazas el receptor.
+- [ ] Volver a medir el Comb generator (líneas cada 10 MHz, como el peine nuevo) en la misma geometría que la SDR y comparar solo lo irradiado: la desviación de cada línea respecto de la media irradiada de cada fuente, no el nivel. Decisión de Martín del 14-11, para la sección V.C del paper. No se mide el Comb generator por cable, porque quien verifica la cadena con un peine usa lo irradiado, y el factor de antena es inevitable con una antena barata sin caracterizar. Justamente eso es lo que la calibración irradiada de la SDR absorbe y un peine fijo no puede.
 
 #### Ejercicios para el paper
 - [ ] Calibración in situ minimizando el error cuadrático medio, guardada para seguir su variación, y repetibilidad en la misma instalación con el canal de control.
