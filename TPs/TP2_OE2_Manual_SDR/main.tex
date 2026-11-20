@@ -141,7 +141,7 @@
 
 Este manual explica, paso a paso, cómo poner en marcha la SDR bladeRF 2.0 micro xA9 y comprobar que funciona como generador peine, aunque nunca se haya usado una SDR ni GNU Radio. Cada paso dice qué hacer, qué tiene que pasar para darlo por bueno y qué hacer si no pasa. Si un paso no pasa, no se sigue con el siguiente. Al final, la planilla del anexo~\ref{an:planilla} sirve para tildar cada paso.
 
-El procedimiento termina con el peine saliendo por cable hacia un analizador. Calibrarlo y usarlo en una cámara es parte del procedimiento de ensayo de RE (RE-TP-001). Los anexos describen la placa, su uso desde GNU Radio, sus defectos y su nivel de salida, con mediciones propias por cable con un analizador tinySA Ultra.
+El procedimiento termina con el peine saliendo por cable hacia un analizador. Calibrarlo y usarlo en una cámara es parte del procedimiento de ensayo de RE (RE-TP-001). Los anexos describen la placa, su uso desde GNU Radio, sus defectos y su nivel de salida, con mediciones propias por cable con un analizador de espectro.
 
 \subsection{Palabras que aparecen}
 
@@ -149,7 +149,7 @@ El procedimiento termina con el peine saliendo por cable hacia un analizador. Ca
   \item SDR (Software Defined Radio): una radio en la que la señal se arma en la computadora. La placa solo la convierte a RF y la emite.
   \item GNU Radio: el programa de la computadora que arma la señal. Se trabaja con flujos, que son dibujos de bloques conectados.
   \item Flujo del peine: el flujo que hace que la SDR emita una línea por vez, de 50~MHz a 1~GHz, cada 10~MHz. Tiene su propia ventana con botones.
-  \item tinySA Ultra: un analizador de espectro de bolsillo. Muestra qué frecuencias salen de la SDR y con qué nivel.
+  \item Analizador de espectro: el instrumento que muestra qué frecuencias salen de la SDR y con qué nivel. Sirve cualquiera que cubra de 45~MHz a 1~GHz.
   \item MAX HOLD: un modo del analizador que guarda el valor más alto de cada frecuencia. Así se acumulan las líneas que la SDR emite de a una.
   \item PAUSA: una casilla de la ventana del flujo. Tildada, la SDR no emite.
 \end{itemize}
@@ -159,7 +159,7 @@ El procedimiento termina con el peine saliendo por cable hacia un analizador. Ca
 \begin{itemize}
   \item Una PC con Windows y un puerto USB~3 (suele ser de color azul).
   \item La placa bladeRF 2.0 micro xA9 y su cable USB~3.
-  \item El analizador tinySA Ultra y un cable coaxial con conectores SMA, sin atenuador.
+  \item Un analizador de espectro que cubra de 45~MHz a 1~GHz, y un cable coaxial con conectores SMA, sin atenuador.
   \item La carpeta del flujo del peine (EXP-28). Adentro tiene que estar el flujo, en los archivos \texttt{exp28\_a9\_peine.grc} y \texttt{exp28\_a9\_peine.py}.
 \end{itemize}
 
@@ -168,7 +168,7 @@ El procedimiento termina con el peine saliendo por cable hacia un analizador. Ca
 \begin{itemize}
   \item No escribir la memoria de la placa ni actualizar el firmware sin necesidad. Bias tee siempre apagado, porque pondría continua en la entrada del instrumento conectado.
   \item Nunca conectar el TX de la placa a su propio RX sin atenuador. Si hace falta, con 30~dB de ganancia de TX como máximo.
-  \item Con un analizador sin atenuador (+6~dBm de máximo en la tinySA), limitar la ganancia de TX. Con 55~dB y amplitud 0,95 salen unos $-1$~dBm.
+  \item Con un analizador sin atenuador, limitar la ganancia de TX para no superar su nivel máximo de entrada. Con 55~dB y amplitud 0,95 salen unos $-1$~dBm.
   \item Conectar y desconectar cables y antenas sin transmitir, y descargarse antes tocando algo metálico a tierra.
   \item Si un flujo se cierra mal, el TX puede quedar habilitado. En ese caso, cerrar el proceso de Python y desenchufar la placa. Después de un error de USB, desenchufarla un minuto.
   \item Emitir al aire solo dentro de una cámara, o fuera de ella con el nivel más bajo y el menor tiempo posibles.
@@ -208,9 +208,9 @@ bladeRF-cli solo se usa para consultar. Nunca se escribe la memoria de la placa 
 \subsection{Preparación del analizador}
 
 \begin{pasos}{Preparación del analizador.}
-  8 & Encender la tinySA y configurarla de 45 a 1005~MHz, con RBW de 300~kHz, atenuación interna en 0~dB y MAX HOLD. & La pantalla muestra ese rango y el modo MAX HOLD. & Volver a los valores de fábrica de la tinySA y repetir. \\
+  8 & Encender el analizador y configurarlo de 45 a 1005~MHz, con RBW de 300~kHz, atenuación interna en 0~dB y MAX HOLD. & La pantalla muestra ese rango y el modo MAX HOLD. & Volver a los valores de fábrica del analizador y repetir. \\
   \addlinespace
-  9 & Con la placa sin emitir, conectar la salida TX1 a la entrada de la tinySA con el cable coaxial. Nunca a RX1 ni a RX2. & La tinySA muestra solo su piso de ruido, sin líneas. & Revisar que la ventana del flujo no esté abierta. Si hay líneas igual, vienen del ambiente y hay que anotarlas. \\
+  9 & Con la placa sin emitir, conectar la salida TX1 a la entrada del analizador con el cable coaxial. Nunca a RX1 ni a RX2. & El analizador muestra solo su piso de ruido, sin líneas. & Revisar que la ventana del flujo no esté abierta. Si hay líneas igual, vienen del ambiente y hay que anotarlas. \\
 \end{pasos}
 
 \needspace{12\baselineskip}
@@ -235,11 +235,11 @@ bladeRF-cli solo se usa para consultar. Nunca se escribe la memoria de la placa 
 \begin{pasos}{Generación del peine.}
   12 & Destildar PAUSA. & La etapa pasa a EMITIENDO (figura~\ref{fig:emitiendo}). La línea y la portadora avanzan cada 7,5~s. El tercer LED de la placa queda fijo. & Si el tercer LED titila, faltan muestras por el USB y lo que sale no vale. Cerrar otros programas y probar otro puerto USB~3. \\
   \addlinespace
-  13 & Mirar la tinySA durante la primera línea. & Aparece una línea en 50~MHz. En la portadora (56,25~MHz) queda una línea al menos 30~dB más baja. & Revisar el cable y la configuración de la tinySA (paso~8). \\
+  13 & Mirar el analizador durante la primera línea. & Aparece una línea en 50~MHz. En la portadora (56,25~MHz) queda una línea al menos 30~dB más baja. & Revisar el cable y la configuración del analizador (paso~8). \\
   \addlinespace
   14 & Esperar una pasada completa, de 12~min. & En MAX HOLD se ven las 96 líneas, de 50~MHz a 1~GHz, una cada 10~MHz, sin huecos. Entre la más alta y la más baja hay 6~dB o menos, y ninguna supera $-20$~dBm. & Si faltan líneas, revisar el tercer LED (paso~12). Si alguna supera $-20$~dBm, tildar PAUSA y revisar la ganancia de TX. \\
   \addlinespace
-  15 & Guardar la traza de la tinySA como .csv. & El archivo tiene una columna de frecuencia en MHz y otra de nivel en dBm. & Volver a guardarla desde la tinySA. \\
+  15 & Guardar la traza del analizador como .csv. & El archivo tiene una columna de frecuencia en MHz y otra de nivel en dBm. & Volver a guardarla desde el analizador. \\
 \end{pasos}
 
 \begin{figure}[H]
@@ -253,7 +253,7 @@ bladeRF-cli solo se usa para consultar. Nunca se escribe la memoria de la placa 
 \subsection{Cierre}
 
 \begin{pasos}{Cierre.}
-  16 & Tildar PAUSA, cerrar la ventana del flujo y desenchufar la placa. Recién después, desconectar el cable de la tinySA. & La tinySA vuelve a mostrar solo el piso de ruido y los LED de la placa se apagan. & Si la placa sigue emitiendo, cerrar el proceso de Python y desenchufarla. \\
+  16 & Tildar PAUSA, cerrar la ventana del flujo y desenchufar la placa. Recién después, desconectar el cable del analizador. & El analizador vuelve a mostrar solo el piso de ruido y los LED de la placa se apagan. & Si la placa sigue emitiendo, cerrar el proceso de Python y desenchufarla. \\
 \end{pasos}
 
 Si los 16 pasos pasan, la SDR funciona como generador peine. El siguiente paso es la calibración conducida del RE-TP-001.
@@ -265,7 +265,6 @@ Si los 16 pasos pasan, la SDR funciona como generador peine. El siguiente paso e
   \item Nuand, bladeRF 2.0 micro, documentación y libbladeRF.
   \item Analog Devices, AD9361, hoja de datos.
   \item GNU Radio 3.10 y gr-osmosdr, documentación.
-  \item tinySA Ultra, manual de uso.
 \end{enumerate}
 
 % ============================================================================
@@ -439,7 +438,7 @@ Para imprimir y tildar mientras se sigue el procedimiento.
     5 & Número de serie visible & \caja & \caja & \\
     6 & Firmware 2.4.0 y FPGA 0.14.0 & \caja & \caja & \\
     7 & Número de serie en el flujo & \caja & \caja & \\
-    8 & tinySA configurada & \caja & \caja & \\
+    8 & Analizador configurado & \caja & \caja & \\
     9 & Solo piso de ruido con TX1 conectada & \caja & \caja & \\
     10 & Ventana abierta en PAUSA, 20~MSPS & \caja & \caja & \\
     11 & Portadora y ganancia elegidas & \caja & \caja & \\
