@@ -66,6 +66,7 @@ Título tentativo: "Preverificaciones de RE con comb generator a base de SDR". E
 - [ ] Calibración conducida real con la tinySA, irradiada y verificación en casa, y patrón para la prueba de repetibilidad.
 - [ ] Calibración irradiada en el CETEM con el límite de CISPR 11 como objetivo.
 - [ ] Verificar con el modo de línea fija que ninguna repetición de otra línea tape a una línea débil.
+- [ ] Próximo experimento en casa, por cable con la tinySA: emitir cada línea con el tono en 0 Hz, o sea justo sobre el oscilador, en lugar de corrido S (idea de Martín del 14-11). Si funciona, la imagen desaparece (la de 0 Hz cae sobre sí misma) y las copias en los armónicos impares (3C, 5C...) caen sobre líneas del peine, como con S = 10 MHz. Lo que hay que medir es si la fuga del oscilador (−37 a −51 dBc según la ganancia) y la corrección de continua de la placa vuelven inestable o incontrolable el nivel de la línea: repetir la misma línea varias veces y a varias ganancias, y comparar con el tono corrido. Si la suma de la línea y la fuga es estable en el tiempo, la calibración conducida la corrige igual que cualquier otra variación de nivel (observación de Martín). Lo único que la calibración no corrige es que cambie de una vez a otra, por ejemplo si la fase entre el tono y la fuga cambia en cada salto o si la corrección de continua de la placa ataca a la propia línea. La regla de no emitir sobre el oscilador viene de la x40 y nunca se probó en la xA9. Con nivel alto por cable, 30 dB de atenuación manual en la tinySA.
 
 ## Fase 2
 
