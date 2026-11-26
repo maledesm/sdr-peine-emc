@@ -232,7 +232,7 @@ Este Master Procedure es la secuencia principal del ensayo y funciona como el pr
 % ============================================================================
 \section{Secuencia del ensayo}\label{sec:secuencia}
 
-La figura~\ref{fig:bloques} muestra los bloques del ensayo y lo que sale de cada uno. El camino depende de una sola pregunta, si hay un patrón válido para este montaje. El patrón es válido si se hizo en este laboratorio, con el mismo montaje, la misma separación y la misma ganancia. La primera vez en cada laboratorio, o cuando cambia el montaje, no hay patrón válido. Entonces la conducida parte del objetivo plano (bloque~1a) y después de la emisión propia se hacen la calibración irradiada y el patrón. En las verificaciones de rutina hay patrón, así que la conducida parte de él (bloque~1b) y después se hace la medición de verificación. Los bloques 2 a 4 son iguales en los dos caminos.
+La figura~\ref{fig:bloques} muestra los bloques del ensayo y lo que sale de cada uno. El camino depende de una sola pregunta, si hay un patrón válido para este montaje. El patrón es válido si se hizo en este laboratorio, con el mismo montaje, la misma separación y la misma ganancia. La primera vez en cada laboratorio, o cuando cambia el montaje, no hay patrón válido.
 
 La tabla~\ref{tab:bloques} da el resultado y el criterio de cada bloque. Un bloque que no pasa no deja seguir con el siguiente. Se busca el desvío en la tabla~\ref{tab:desvios}, se aplica la acción y se repite el bloque. Todo desvío se anota en el as run.
 
@@ -278,7 +278,8 @@ La tabla~\ref{tab:bloques} da el resultado y el criterio de cada bloque. Un bloq
 \end{longtable}
 \endgroup
 
-\begin{figure}[p]
+
+\begin{figure}[H]
   \centering
   \begin{tikzpicture}[font=\small,>=latex,
       bloque/.style={draw, rounded corners=2pt, align=center, minimum width=5.6cm, minimum height=10mm, inner sep=3pt},
@@ -318,7 +319,7 @@ La tabla~\ref{tab:bloques} da el resultado y el criterio de cada bloque. Un bloq
   \caption{Bloques del Master Procedure. Entre paréntesis, el anexo con el subprocedimiento, y debajo, lo que sale de cada bloque.}
   \label{fig:bloques}
 \end{figure}
-
+\newpage
 % ============================================================================
 \section{Desvíos posibles}\label{sec:desvios}
 
