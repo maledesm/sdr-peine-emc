@@ -232,7 +232,7 @@ Este Master Procedure es la secuencia principal del ensayo y funciona como el pr
 % ============================================================================
 \section{Secuencia del ensayo}\label{sec:secuencia}
 
-La figura~\ref{fig:bloques} muestra los bloques del ensayo y lo que sale de cada uno. El camino depende de una sola pregunta, si hay un patrón válido para este montaje. El patrón es válido si se hizo en este laboratorio, con el mismo montaje, la misma separación y la misma ganancia. La primera vez en cada laboratorio, o cuando cambia el montaje, no hay patrón válido. Entonces la conducida parte del objetivo plano (bloque~1a) y después de la emisión propia se hacen la calibración irradiada y el patrón. En las verificaciones de rutina hay patrón, así que la conducida parte de él (bloque~1b) y después se hace la medición de verificación. Los bloques 2 a 4 son iguales en los dos caminos.
+La figura~\ref{fig:bloques} muestra los bloques del ensayo y lo que sale de cada uno. El camino depende de una sola pregunta, si hay un patrón válido para este montaje. El patrón es válido si se hizo en este laboratorio, con el mismo montaje, la misma separación y la misma ganancia. La primera vez en cada laboratorio, o cuando cambia el montaje, no hay patrón válido.
 
 La tabla~\ref{tab:bloques} da el resultado y el criterio de cada bloque. Un bloque que no pasa no deja seguir con el siguiente. Se busca el desvío en la tabla~\ref{tab:desvios}, se aplica la acción y se repite el bloque. Todo desvío se anota en el as run.
 
@@ -240,7 +240,6 @@ La tabla~\ref{tab:bloques} da el resultado y el criterio de cada bloque. Un bloq
 \small
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{@{}c>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{6.6cm}@{}}
-  \caption{Resultado y criterio de pasa o falla de cada bloque.}\label{tab:bloques}\\
   \toprule
   & Bloque & Resultado & Pasa si \\
   \midrule
@@ -250,7 +249,15 @@ La tabla~\ref{tab:bloques} da el resultado y el criterio de cada bloque. Un bloq
   \midrule
   \endhead
   \bottomrule
+  % dos renglones vacios guardan el lugar del caption, asi longtable corta bien la pagina
+  \noalign{\vskip 8pt}
+  \multicolumn{4}{c}{} \\
+  \multicolumn{4}{c}{} \\
   \endfoot
+  \bottomrule
+  \noalign{\vskip 8pt}
+  \caption{Resultado y criterio de pasa o falla de cada bloque.}\label{tab:bloques}\\
+  \endlastfoot
     1a & Calibración conducida desde el objetivo plano. Sin patrón válido, fuera de la cámara. & Archivo de calibración, con la ganancia y la separación & El botón~1 informa que todas las líneas quedaron a $\pm 1$~dB del objetivo, sin líneas sin margen \\
     \addlinespace
     1b & Calibración conducida desde el patrón. Con patrón válido, fuera de la cámara. & Archivo de calibración, con la ganancia y la separación del patrón & El botón~1 informa que todas las líneas quedaron a $\pm 1$~dB del patrón, sin líneas sin margen \\
@@ -271,7 +278,8 @@ La tabla~\ref{tab:bloques} da el resultado y el criterio de cada bloque. Un bloq
 \end{longtable}
 \endgroup
 
-\begin{figure}[p]
+
+\begin{figure}[H]
   \centering
   \begin{tikzpicture}[font=\small,>=latex,
       bloque/.style={draw, rounded corners=2pt, align=center, minimum width=5.6cm, minimum height=10mm, inner sep=3pt},
@@ -311,7 +319,7 @@ La tabla~\ref{tab:bloques} da el resultado y el criterio de cada bloque. Un bloq
   \caption{Bloques del Master Procedure. Entre paréntesis, el anexo con el subprocedimiento, y debajo, lo que sale de cada bloque.}
   \label{fig:bloques}
 \end{figure}
-
+\newpage
 % ============================================================================
 \section{Desvíos posibles}\label{sec:desvios}
 
@@ -321,7 +329,6 @@ Lo que puede salir distinto de lo previsto en cada bloque y qué hacer. Un desv�
 \small
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{@{}c>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{8.8cm}@{}}
-  \caption{Desvíos posibles en cada bloque.}\label{tab:desvios}\\
   \toprule
   Bloque & Desvío & Qué hacer \\
   \midrule
@@ -331,7 +338,15 @@ Lo que puede salir distinto de lo previsto en cada bloque y qué hacer. Un desv�
   \midrule
   \endhead
   \bottomrule
+  % dos renglones vacios guardan el lugar del caption, asi longtable corta bien la pagina
+  \noalign{\vskip 8pt}
+  \multicolumn{3}{c}{} \\
+  \multicolumn{3}{c}{} \\
   \endfoot
+  \bottomrule
+  \noalign{\vskip 8pt}
+  \caption{Desvíos posibles en cada bloque.}\label{tab:desvios}\\
+  \endlastfoot
   Todos & El programa se cierra solo o da errores de USB & Desenchufar la SDR, esperar un minuto, volver a enchufarla y repetir el bloque desde el principio. \\
   \addlinespace
   Todos & El patrón se perdió o no corresponde a la separación, la ganancia o el montaje & No hay patrón válido. Seguir el camino del No (bloques 1a y 2 a 6). \\
@@ -639,7 +654,6 @@ La medición de rutina, con patrón válido y la geometría de la tabla~\ref{tab
 \begingroup
 \footnotesize
 \begin{longtable}{|c|c|c|c|c|c|c|}
-  \caption{Niveles por línea en polarización vertical, 13-10-2026.}\label{tab:niveles_v}\\
   \hline
   Frecuencia (MHz) & $L$ & $h_1$ & $h_2$ & $h_3$ & Máx. & $\Delta$ \\
   \hline
@@ -649,7 +663,15 @@ La medición de rutina, con patrón válido y la geometría de la tabla~\ref{tab
   \hline
   \endhead
   \hline
+  % dos renglones vacios guardan el lugar del caption, asi longtable corta bien la pagina
+  \noalign{\vskip 8pt}
+  \multicolumn{7}{c}{} \\
+  \multicolumn{7}{c}{} \\
   \endfoot
+  \hline
+  \noalign{\vskip 8pt}
+  \caption{Niveles por línea en polarización vertical, 13-10-2026.}\label{tab:niveles_v}\\
+  \endlastfoot
   60 & 50 & 76,3 & 78,6 & 80,2 & 80,2 & +30,2 \\
   100 & 50 & 75,7 & 76,2 & 74,5 & 76,2 & +26,2 \\
   140 & 50 & 83,3 & 84,2 & 82,9 & 84,2 & +34,2 \\
