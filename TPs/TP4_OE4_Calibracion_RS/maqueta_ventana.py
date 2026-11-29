@@ -41,8 +41,6 @@ fig.patches.append(Rectangle((0, 0.94), 1, 0.06, transform=fig.transFigure,
                              facecolor="0.25", edgecolor="none"))
 fig.text(0.015, 0.97, "RS-TP-001  Verificación del campo de RS", color="white",
          fontsize=11, va="center")
-fig.text(0.985, 0.97, "maqueta con datos simulados", color="0.85", fontsize=9,
-         va="center", ha="right")
 
 # Gráfico de arriba, nivel de cada canal
 arriba = fig.add_axes([0.07, 0.56, 0.62, 0.33])
@@ -99,7 +97,7 @@ for nombre in botones:
     panel.text(0.5, y, nombre, fontsize=9, va="center", ha="center")
     y = y - 0.08
 
-estado = ["Ventana 24 de 46, 512 MHz", "Frecuencias leídas: " + str(len(leidas)) +
+estado = ["Ventana 25 de 52, 512 MHz", "Frecuencias leídas: " + str(len(leidas)) +
           " de " + str(len(frecuencias)), "Mayor diferencia con el patrón: 0,4 dB",
           "Saturación: no", "Resultado: pasada en curso"]
 y = 0.19
