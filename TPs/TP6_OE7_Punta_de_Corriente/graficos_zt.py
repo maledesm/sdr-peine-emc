@@ -58,6 +58,8 @@ def graficar(punta, titulo, limite, corrida1, corrida2, archivo):
         plt.semilogx(corrida2[punta][0], corrida2[punta][1], color="black", linestyle="--",
                      marker="s", markersize=3.5, markerfacecolor="white", linewidth=1.2,
                      label="Corrida 2")
+    # aire arriba y abajo para que los puntos no queden cortados por el marco
+    plt.margins(y=0.12)
     plt.axvline(limite, color="black", linestyle=":", linewidth=1)
     plt.text(limite * 0.92, plt.ylim()[0] + 1, "fin del rango útil", rotation=90,
              ha="right", va="bottom", fontsize=8)
@@ -90,6 +92,8 @@ def graficar_rango_util(corrida1, corrida2, archivo):
                          linewidth=1.4, label=nombre + ", corrida 1")
             plt.semilogx(curva2[0], curva2[1], color="black", linestyle=linea2,
                          linewidth=1.4, label=nombre + ", corrida 2")
+    # aire arriba y abajo para que las curvas no toquen el marco
+    plt.margins(y=0.12)
     plt.xlim(0.01, 100)
     plt.xticks([0.01, 0.1, 1, 10, 100], ["0,01", "0,1", "1", "10", "100"])
     plt.xlabel("Frecuencia (MHz)")

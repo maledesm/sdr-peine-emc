@@ -24,12 +24,27 @@
 \usepackage{tikz}
 \usetikzlibrary{babel}   % evita el choque entre TikZ y los atajos < > del español
 \usetikzlibrary{shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{subcaption}  % un caption por foto
 \usepackage[hidelinks]{hyperref}
+
+% Graficos en blanco y negro
+\pgfplotsset{
+  espectro/.style={
+    width=0.92\textwidth, height=5.2cm,
+    grid=major, grid style={gray!30, line width=0.3pt},
+    tick label style={font=\footnotesize},
+    label style={font=\small},
+    legend style={font=\footnotesize, draw=none, fill=none},
+    legend cell align=left,
+  }
+}
 
 % ---------------------------------------------------------------- datos ----
 \newcommand{\codigo}{RE-TP-001}
-\newcommand{\version}{3.0}
-\newcommand{\fecha}{5 de noviembre de 2026}
+\newcommand{\version}{3.1}
+\newcommand{\fecha}{26 de noviembre de 2026}
 
 % Texto que hay que completar o confirmar antes de usar el documento
 \newcommand{\pendiente}[1]{\textcolor{red}{[#1]}}
@@ -57,6 +72,17 @@
   Resultado \quad \caja~Pasa \quad \caja~Falla \hfill Hora \campo{2cm} \quad Firma \campo{4.5cm}
   \par\vspace{6mm}\noindent Desvíos y observaciones
   \lineas{4}}
+
+% Checklist de cada bloque del as run: paso, valor esperado y tolerancia,
+% valor medido, cumple o no cumple y notas
+\newenvironment{chequeo}{%
+  \par\begingroup\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.25}%
+  \begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{3.6cm}>{\rule[-1.4ex]{0pt}{4.2ex}}p{1.8cm}ccp{2.2cm}@{}}
+    \toprule
+    Paso & Valor esperado y tolerancia & Medido & Cumple & No cumple & Notas \\
+    \midrule \endhead
+    \bottomrule \endfoot}%
+  {\end{longtable}\endgroup}
 
 \pagestyle{fancy}
 \fancyhf{}
@@ -119,7 +145,8 @@
   2.1 & 20 de octubre de 2026 & Grupo~1 clase~A. Calibración conducida hacia un objetivo por línea, perfil de referencia, tiempos del EXP-27 y plan de la visita. Texto más corto. \\
   2.2 & 22 de octubre de 2026 & Software del EXP-28. Objetivo inicial plano, calibración irradiada con una sola traza y ajuste fino, patrón por cable y botón para reiniciar la calibración. \\
   2.3 & 26 de octubre de 2026 & Incertidumbre simplificada en dB. Tolerancia de la verificación irradiada en $\pm 2$~dB y criterio de conformidad en $\pm 3{,}5$~dB. \\
-  3.0 & \fecha & Master Procedure, según las correcciones de Pablo Marino Belcaguy. Diagrama de bloques, cada subprocedimiento en su anexo con su criterio de pasa o falla, desvíos posibles, as run para imprimir y origen de cada valor de la incertidumbre. \\
+  3.0 & 5 de noviembre de 2026 & Master Procedure, según las correcciones de Pablo Marino Belcaguy. Diagrama de bloques, cada subprocedimiento en su anexo con su criterio de pasa o falla, desvíos posibles, as run para imprimir y origen de cada valor de la incertidumbre. \\
+  3.1 & \fecha & Correcciones de Pablo Marino Belcaguy. Objeto del Master Procedure, distancias de CISPR y MIL-STD-461, fotos del montaje, figura de montaje de CISPR~11, ejemplos de lo esperado y as run en forma de checklist, con valor esperado, tolerancia, valor medido, cumple o no cumple y notas. Sin la tabla de niveles del 13-10, que es un resultado y va en el reporte (OR3). \\
   \bottomrule
 \end{tabular}
 
@@ -149,11 +176,13 @@ Este Master Procedure es la secuencia principal del ensayo y funciona como el pr
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.85\textwidth]{fig_esquema_general.png}
-  \caption{Disposición general de un ensayo de emisiones radiadas.}
+  \caption{Disposición general de un ensayo de emisiones radiadas según CISPR, con 3 o 10~m entre el EUT y la antena (este procedimiento usa 3~m). En MIL-STD-461 la distancia es de 1~m.}
 \end{figure}
 
 % ============================================================================
 \section{Objeto y alcance}
+
+El objeto de este Master Procedure es estandarizar y controlar de forma reproducible cómo se mide el campo electromagnético que irradia el equipo bajo prueba hacia el entorno. Su alcance define los límites normativos, las condiciones de ensayo, el entorno, el instrumental y los criterios de conformidad que se aplican.
 
 \begin{itemize}
   \item EUT/DUT: Comb Generator basado en SDR (bladeRF 2.0 micro xA9), en su papel de calibrador. El peine que emite es la referencia de la cadena de medición.
@@ -440,6 +469,25 @@ Cada anexo de la A a la H es el subprocedimiento de un bloque, con sus pasos, su
   \item Tildar PAUSA. Anotar la ganancia y la separación.
 \end{enumerate}
 
+La figura~\ref{fig:esperado_conducida} muestra lo esperado. Sin calibrar, las líneas caen hacia arriba en frecuencia. Después de la calibración quedan juntas alrededor del objetivo, dentro de $\pm 1$~dB.
+
+% Datos de una calibracion conducida real del EXP-28 (los mismos del TP2)
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[espectro, xmin=40, xmax=1010, ymin=-44, ymax=-30,
+        xlabel={Frecuencia de la línea (MHz)}, ylabel={Nivel por cable (dBm)},
+        legend pos=south west]
+      \addplot[gray, dashed, mark=square*, mark size=0.9pt, mark options={solid}] table[x=linea,y=sin_calibrar]{fig_peine.dat};
+      \addplot[black, mark=*, mark size=0.9pt] table[x=linea,y=calibrada]{fig_peine.dat};
+      \addplot[black, densely dotted, line width=0.8pt] coordinates {(40,-33) (1010,-33)};
+      \legend{Sin calibrar, Con una calibración, Objetivo ($-33$~dBm)}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Ejemplo de lo esperado en la calibración conducida, medido por cable con el flujo del EXP-28. Calibrado, el desvío baja de 1,2 a 0,35~dB.}
+  \label{fig:esperado_conducida}
+\end{figure}
+
 \criterio{Archivo de calibración conducida, con la ganancia y la separación anotadas.}{El botón~1 informa que todas las líneas quedaron a $\pm 1$~dB del objetivo, sin líneas sin margen.}{Desvíos de los bloques 1a y 1b (tabla~\ref{tab:desvios}).}
 
 % ============================================================================
@@ -462,7 +510,8 @@ Según CISPR 16-1-1:
 
 \begin{itemize}
   \item SDR sobre la mesa giratoria no conductora, a 0,8~m del plano de tierra reflejante.
-  \item PC fuera de la cámara o blindada. Cables dentro de la cámara con filtro o ferrita (ANSI C63.4), para que no actúen como antenas.
+  \item PC fuera de la cámara o, si no se puede, siempre en la misma posición sobre la mesa y controlada en el bloque~4. Cables dentro de la cámara con filtro o ferrita (ANSI C63.4), para que no actúen como antenas.
+  \item Disposición según la figura~3 de CISPR~11:2024, para un EUT de mesa a 3~m (figura~\ref{fig:cispr11} de este anexo), y según ANSI C63.4.
   \item Patrón: 96 líneas de 50~MHz a 1~GHz, una por vez (anexo~\ref{an:sdr}).
 \end{itemize}
 
@@ -499,6 +548,21 @@ Según CISPR 16-1-1:
   \item Fotografiar el montaje. Con patrón válido, compararlo con las fotos de referencia.
 \end{enumerate}
 
+\begin{figure}[H]
+  \centering
+  \subcaptionbox{SDR con su antena y la PC sobre la mesa no conductora.}{\includegraphics[height=4.6cm]{fig_foto_sdr.jpg}}\hfill
+  \subcaptionbox{Cámara con la antena de medición en el mástil frente a la mesa.}{\includegraphics[height=4.6cm]{fig_foto_camara.jpg}}
+  \caption{Fotos de referencia del montaje en el CETEM (13-10-2026).}
+  \label{fig:fotos}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\textwidth]{fig_cispr11_montaje.png}
+  \caption{Ejemplo de disposición de los cables para medir perturbaciones radiadas a 3~m con un EUT de mesa, vista superior y lateral. Reproducido de CISPR~11:2024, figura~3 (\textcopyright{} IEC 2024).}
+  \label{fig:cispr11}
+\end{figure}
+
 \begin{table}[H]
   \centering
   \begin{tabular}{@{}lp{8.4cm}@{}}
@@ -518,19 +582,9 @@ Según CISPR 16-1-1:
   \label{tab:geometria}
 \end{table}
 
-\subsection{Cálculo del campo eléctrico}
+\subsection{Campo eléctrico}
 
-\begin{equation}
-  E_{dB\mu V/m} = V_{receptor}\,(dB\mu V) + AF\,(dB/m)
-    + L_{cable}\,(dB) - G_{amp}\,(dB)
-\end{equation}
-
-\begin{itemize}
-  \item $AF$: factor de antena de la calibración del fabricante, cargado en el receptor.
-  \item $L_{cable}$: pérdida del cable, medida. Conviene que sea menor a 1~dB.
-  \item $G_{amp}$: ganancia del preamplificador. Anotar si está encendido.
-  \item Para controlar continuidad alcanza con la lectura del receptor, si $AF$, $L_{cable}$ y $G_{amp}$ son los de la calibración irradiada. Un cambio en ellos es lo que este procedimiento detecta.
-\end{itemize}
+El receptor da el campo en dB$\mu$V/m, porque tiene cargados como transductor el factor de antena, la pérdida del cable y la ganancia del preamplificador del laboratorio. El procedimiento no necesita sus valores, porque compara contra el día de referencia, y un cambio en ellos es justamente lo que detecta.
 
 \criterio{Receptor configurado y montaje armado según la tabla~\ref{tab:geometria}, con fotos.}{El receptor tiene el transductor de la referencia y el montaje coincide con las fotos de referencia. Sin patrón válido, las fotos quedan como referencia.}{Desvíos del bloque~2 (tabla~\ref{tab:desvios}).}
 
@@ -572,6 +626,8 @@ Solo sin patrón válido, o sea la primera vez en cada laboratorio y cada vez qu
   \item Recién con la calibración terminada se miden las otras alturas y la polarización horizontal, solo para comprobar el funcionamiento.
 \end{itemize}
 
+Lo esperado es que, en la pasada de verificación, cada línea quede sobre el límite de la tabla~\ref{tab:limites}, dentro de $\pm 2$~dB. \pendiente{Imagen de ejemplo de la pasada de verificación, después de la medición de diciembre de 2026.}
+
 \criterio{Objetivo corregido y trazas .DAT de la calibración y de la pasada de verificación.}{En la pasada de verificación todas las líneas quedan a $\pm 2$~dB del límite, salvo las anotadas que no llegan ni con la amplitud máxima.}{Desvíos del bloque~5 (tabla~\ref{tab:desvios}).}
 
 % ============================================================================
@@ -604,6 +660,31 @@ La medición de rutina, con patrón válido y la geometría de la tabla~\ref{tab
   \item Repetir para distintas alturas sin comparar con la máscara.
   \item Repetir con antena transmisora acostada, horizontal y perpendicular a la línea entre la SDR y la antena de medición. Antena de medición en horizontal. Repetir 4 a 6 en las tres alturas. No se compara con el límite.
 \end{enumerate}
+
+La figura~\ref{fig:esperado_camara} muestra cómo se ve el peine en la cámara. Cada línea tiene que sobresalir con claridad del piso, que se toma con la SDR en pausa. Los picos que no caen sobre una línea son espurias, como las de la portadora.
+
+% Datos del receptor del CETEM, antena a 1 m en vertical (los mismos del OR3)
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[espectro, xmin=30, xmax=1000, ymin=20, ymax=110,
+        xlabel={Frecuencia (MHz)}, ylabel={Nivel (dB$\mu$V/m)},
+        legend columns=3, legend style={at={(0.5,1.03)}, anchor=south}]
+      \addplot[gray!55, line width=0.5pt] table[x=f,y=antena]{fig_preliminar.dat};
+      \addlegendentry{Peine encendido\quad}
+      \addplot[black, line width=0.5pt] table[x=f,y=pausa]{fig_preliminar.dat};
+      \addlegendentry{SDR en pausa\quad}
+      \addplot[only marks, mark=*, mark size=1.4pt, black] coordinates {
+        (60.5,76.31) (99.5,75.73) (140.5,83.29) (180.5,89.34) (219.5,84.95) (260.5,90.26)
+        (300.5,92.19) (339.5,95.22) (380.5,93.69) (420.5,92.79) (459.5,90.64) (500.5,89.05)
+        (540.5,88.35) (579.5,85.73) (620.5,86.41) (660.5,82.92) (699.5,81.08) (740.5,85.53)
+        (780.5,80.51) (819.5,80.03) (860.5,76.63) (900.5,84.11) (939.5,89.04) (980.5,87.38)};
+      \addlegendentry{Líneas del peine}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Ejemplo de una pasada en la cámara del CETEM (13-10-2026), en vertical y con la antena de medición a 1~m. Es el peine anterior, con 24 líneas a 0~dBm por cable y sin calibración irradiada. Con este procedimiento se ven 96 líneas, una cada 10~MHz, cerca del límite.}
+  \label{fig:esperado_camara}
+\end{figure}
 
 \criterio{Trazas .DAT (imagen y datos) en vertical y horizontal, en las tres alturas.}{Cada pasada está completa y muestra las 96 líneas, de 50~MHz a 1~GHz.}{Desvíos del bloque~7 (tabla~\ref{tab:desvios}).}
 
@@ -648,56 +729,8 @@ La medición de rutina, con patrón válido y la geometría de la tabla~\ref{tab
   \item Una planilla por polarización y por fecha (tabla~\ref{tab:planilla}, en el as run). Niveles en dB$\mu$V/m.
   \item $L$: límite.
   \item $h_1$ a $h_3$: las tres alturas. $\Delta$: nivel en la altura de calibración menos $L$. Las otras alturas solo comprueban el funcionamiento.
-  \item La tabla~\ref{tab:niveles_v} es la medición del 13-10-2026, solo en vertical, con el peine anterior (una línea cada 40~MHz, 0~dBm por cable) y sin calibración irradiada. Las líneas quedan de 26 a 39~dB sobre el límite y no tienen resultado. Como no hubo altura de calibración, $\Delta$ se calculó con el mayor de los tres (Máx.).
+  \item Lo esperado es $\Delta$ dentro de $\pm 3{,}5$~dB en cada línea que cuenta. Los niveles de una medición real van en el reporte de RE (OR3).
 \end{itemize}
-
-\begingroup
-\footnotesize
-\begin{longtable}{|c|c|c|c|c|c|c|}
-  \hline
-  Frecuencia (MHz) & $L$ & $h_1$ & $h_2$ & $h_3$ & Máx. & $\Delta$ \\
-  \hline
-  \endfirsthead
-  \hline
-  Frecuencia (MHz) & $L$ & $h_1$ & $h_2$ & $h_3$ & Máx. & $\Delta$ \\
-  \hline
-  \endhead
-  \hline
-  % dos renglones vacios guardan el lugar del caption, asi longtable corta bien la pagina
-  \noalign{\vskip 8pt}
-  \multicolumn{7}{c}{} \\
-  \multicolumn{7}{c}{} \\
-  \endfoot
-  \hline
-  \noalign{\vskip 8pt}
-  \caption{Niveles por línea en polarización vertical, 13-10-2026.}\label{tab:niveles_v}\\
-  \endlastfoot
-  60 & 50 & 76,3 & 78,6 & 80,2 & 80,2 & +30,2 \\
-  100 & 50 & 75,7 & 76,2 & 74,5 & 76,2 & +26,2 \\
-  140 & 50 & 83,3 & 84,2 & 82,9 & 84,2 & +34,2 \\
-  180 & 50 & 89,3 & 88,2 & 84,8 & 89,3 & +39,3 \\
-  220 & 50 & 85,0 & 69,2 & 73,6 & 85,0 & +35,0 \\
-  260 & 57 & 90,3 & 94,3 & 89,1 & 94,3 & +37,3 \\
-  300 & 57 & 92,2 & 93,0 & 87,8 & 93,0 & +36,0 \\
-  340 & 57 & 95,2 & 94,2 & 88,2 & 95,2 & +38,2 \\
-  380 & 57 & 93,7 & 89,3 & 85,0 & 93,7 & +36,7 \\
-  420 & 57 & 92,8 & 86,4 & 81,3 & 92,8 & +35,8 \\
-  460 & 57 & 90,6 & 85,9 & 79,5 & 90,6 & +33,6 \\
-  500 & 57 & 89,1 & 84,7 & 77,8 & 89,1 & +32,1 \\
-  540 & 57 & 88,4 & 86,9 & 82,5 & 88,4 & +31,4 \\
-  580 & 57 & 85,7 & 85,6 & 85,0 & 85,7 & +28,7 \\
-  620 & 57 & 86,4 & 88,8 & 88,5 & 88,8 & +31,8 \\
-  660 & 57 & 82,9 & 90,4 & 93,6 & 93,6 & +36,6 \\
-  700 & 57 & 81,1 & 93,5 & 91,1 & 93,5 & +36,5 \\
-  740 & 57 & 85,5 & 95,6 & 88,5 & 95,6 & +38,6 \\
-  780 & 57 & 80,5 & 92,1 & 89,0 & 92,1 & +35,1 \\
-  820 & 57 & 80,0 & 91,5 & 90,3 & 91,5 & +34,5 \\
-  860 & 57 & 76,6 & 90,2 & 89,2 & 90,2 & +33,2 \\
-  900 & 57 & 84,1 & 92,8 & 91,3 & 92,8 & +35,8 \\
-  940 & 57 & 89,0 & 90,6 & 90,5 & 90,6 & +33,6 \\
-  980 & 57 & 87,4 & 89,3 & 89,1 & 89,3 & +32,3 \\
-\end{longtable}
-\endgroup
 
 \subsection{Cierre}
 
@@ -786,21 +819,28 @@ Para imprimir y llevar al laboratorio. Se completa a mano durante el ensayo.
 
 \subsection*{Resumen}
 
-\begin{tabular}{@{}clcccp{3.4cm}@{}}
+Marcar el resultado de cada bloque. El detalle de cada uno está en las páginas siguientes.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}>{\rule[-1.4ex]{0pt}{4.2ex}}c>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{4.4cm}cccp{2.5cm}@{}}
   \toprule
-  & Bloque & Pasa & Falla & No aplica & Desvíos \\
+  & Bloque & Pasa si & Pasa & Falla & No aplica & Observaciones \\
   \midrule
-  1a & Conducida desde el objetivo plano \casilla & \caja & \caja & \caja & \\
-  1b & Conducida desde el patrón \casilla & \caja & \caja & \caja & \\
-  2 & Preparación del montaje y del receptor \casilla & \caja & \caja & \caja & \\
-  3 & Ruido de fondo \casilla & \caja & \caja & \caja & \\
-  4 & Emisión propia de la SDR \casilla & \caja & \caja & \caja & \\
-  5 & Calibración irradiada \casilla & \caja & \caja & \caja & \\
-  6 & Patrón \casilla & \caja & \caja & \caja & \\
-  7 & Medición de verificación \casilla & \caja & \caja & \caja & \\
-  8 & Evaluación y registro \casilla & \caja & \caja & \caja & \\
+  1a & Conducida desde el objetivo plano & Todas las líneas a $\pm 1$~dB del objetivo & \caja & \caja & \caja & \\
+  1b & Conducida desde el patrón & Todas las líneas a $\pm 1$~dB del patrón & \caja & \caja & \caja & \\
+  2 & Preparación del montaje y del receptor & Transductor y montaje iguales a la referencia & \caja & \caja & \caja & \\
+  3 & Ruido de fondo & 6~dB o más bajo el límite & \caja & \caja & \caja & \\
+  4 & Emisión propia de la SDR & 10~dB o más bajo el límite a $\pm 1$~MHz de cada línea & \caja & \caja & \caja & \\
+  5 & Calibración irradiada & Todas las líneas a $\pm 2$~dB del límite & \caja & \caja & \caja & \\
+  6 & Patrón & Las dos pasadas coinciden dentro de 0,5~dB & \caja & \caja & \caja & \\
+  7 & Medición de verificación & Las 96 líneas en cada pasada & \caja & \caja & \caja & \\
+  8 & Evaluación y registro & Todas las líneas que cuentan a $\pm 3{,}5$~dB del límite & \caja & \caja & \caja & \\
   \bottomrule
 \end{tabular}
+\endgroup
 
 \vspace{8mm}
 \noindent Resultado del ensayo \quad \caja~Conforme \quad \caja~Revisar \quad \caja~No conforme
@@ -814,21 +854,17 @@ Para imprimir y llevar al laboratorio. Se completa a mano durante el ensayo.
 
 Siempre, fuera de la cámara. \caja~1a, sin patrón válido \qquad \caja~1b, con patrón válido
 
-\begin{tildes}
-  \item La SDR pasó el procedimiento funcional del OE2.
-  \item TX1 a la tinySA, de 45 a 1005~MHz, RBW de 300~kHz, atenuación en 0~dB y MAX HOLD.
-  \item Flujo abierto. En el 1a, Reiniciar calibración. En el 1b, Cargar patrón.
-  \item Separación elegida, ganancia de TX de 31~dB (en el 1b, la del patrón) y PAUSA destildada.
-  \item Dos capturas de dos pasadas completas.
-  \item Botón~1 con las dos capturas.
-  \item Ganancia mínima que muestra la ventana, una pasada más y botón~1.
-  \item El botón~1 informa $\pm 1$~dB.
-  \item PAUSA tildada.
-\end{tildes}
+\begin{chequeo}
+  La SDR pasó el procedimiento funcional del OE2 & Los 16 pasos pasan & & \caja & \caja & \\
+  TX1 al analizador, de 45 a 1005~MHz, RBW de 300~kHz, atenuación en 0~dB y MAX HOLD & Esa configuración en pantalla & & \caja & \caja & \\
+  Flujo abierto. En el 1a, Reiniciar calibración. En el 1b, Cargar patrón & La ventana muestra el objetivo plano (1a) o el patrón (1b) & & \caja & \caja & \\
+  Separación y ganancia de TX elegidas, PAUSA destildada & 31~dB en el 1a, la del patrón en el 1b & \hfill dB & \caja & \caja & \\
+  Dos capturas de dos pasadas completas & Las 96 líneas en cada captura & & \caja & \caja & \\
+  Botón~1 con las dos capturas & Sin líneas sin margen & & \caja & \caja & \\
+  Ganancia mínima que muestra la ventana, una pasada más y botón~1 & Mayor diferencia con el objetivo, $\pm 1$~dB & \hfill dB & \caja & \caja & \\
+  PAUSA tildada, ganancia y separación anotadas & Anotadas & & \caja & \caja & \\
+\end{chequeo}
 
-\noindent Ganancia final \campo{2cm} dB \qquad Mayor diferencia que informa el botón~1 \campo{2cm} dB
-
-\vspace{4mm}
 \noindent Archivos de captura \campo{10cm}
 
 \cierreasrun
@@ -839,21 +875,17 @@ Siempre, fuera de la cámara. \caja~1a, sin patrón válido \qquad \caja~1b, con
 
 Siempre.
 
-\begin{tildes}
-  \item Receptor de 30~MHz a 1~GHz, RBW de 120~kHz, VBW de 300~kHz, Peak con MAX HOLD.
-  \item Transductor cargado.
-  \item Atenuador interno en 0~dB y preamplificador encendido.
-  \item Barrido de unos 3~s.
-  \item SDR en el centro de la mesa, antena vertical extendida hasta el tope y conector TX hacia la antena.
-  \item USB recto hasta el piso y al pasamuros, ferrita junto a la SDR y PC fuera de la cámara.
-  \item Antena de medición a 3~m, vertical, en la altura de calibración.
-  \item Fotos del montaje. Con patrón válido, comparadas con las de referencia.
-\end{tildes}
-
-\noindent Transductor \campo{6cm} \qquad Tiempo de barrido \campo{1.5cm} s
-
-\vspace{4mm}
-\noindent Altura de calibración \campo{1.5cm} m \qquad Ángulo de la mesa \campo{1.5cm}\textdegree
+\begin{chequeo}
+  Receptor de 30~MHz a 1~GHz, RBW de 120~kHz, VBW de 300~kHz, Peak con MAX HOLD & Esa configuración & & \caja & \caja & \\
+  Transductor cargado & El de la referencia & & \caja & \caja & \\
+  Atenuador interno y preamplificador & 0~dB y encendido & & \caja & \caja & \\
+  Tiempo de barrido & Menos de la mitad del tiempo por línea, unos 3~s & \hfill s & \caja & \caja & \\
+  SDR en el centro de la mesa, antena vertical extendida hasta el tope y conector TX hacia la antena & Igual a las fotos de referencia & & \caja & \caja & \\
+  USB por el mismo recorrido, ferrita junto a la SDR y PC afuera o en su posición de referencia & Igual a las fotos de referencia & & \caja & \caja & \\
+  Antena de medición vertical, a la distancia y en la altura de calibración & 3~m y la altura de referencia & \hfill m & \caja & \caja & \\
+  Ángulo de la mesa & El de referencia & \hfill \textdegree & \caja & \caja & \\
+  Fotos del montaje & Con patrón válido, iguales a las de referencia & & \caja & \caja & \\
+\end{chequeo}
 
 \cierreasrun
 
@@ -863,17 +895,13 @@ Siempre.
 
 Siempre.
 
-\begin{tildes}
-  \item SDR apagada.
-  \item Barrido Peak de 30~MHz a 1~GHz.
-  \item Traza guardada.
-  \item Traza comparada con el límite.
-\end{tildes}
+\begin{chequeo}
+  SDR apagada & Apagada & & \caja & \caja & \\
+  Barrido Peak de 30~MHz a 1~GHz, traza guardada & Traza completa & & \caja & \caja & \\
+  Menor margen del fondo bajo el límite, y en qué frecuencia & 6~dB o más, mejor 10~dB & \hfill dB & \caja & \caja & \hfill MHz \\
+\end{chequeo}
 
 \noindent Archivo \campo{6cm}
-
-\vspace{4mm}
-\noindent Menor margen bajo el límite \campo{1.5cm} dB, en \campo{2cm} MHz \qquad (pasa con 6~dB o más)
 
 \cierreasrun
 
@@ -883,20 +911,15 @@ Siempre.
 
 Siempre.
 
-\begin{tildes}
-  \item SDR encendida, flujo en PAUSA y MAX HOLD durante un minuto.
-  \item Traza guardada.
-  \item Solo sin patrón válido, carga de 50~$\Omega$ en TX1, PAUSA destildada y una pasada completa.
-  \item Solo sin patrón válido, traza sin antena guardada, PAUSA y antena de vuelta.
-\end{tildes}
+\begin{chequeo}
+  SDR encendida, flujo en PAUSA y MAX HOLD durante un minuto, traza guardada & Traza completa & & \caja & \caja & \\
+  Menor margen bajo el límite a $\pm 1$~MHz de una línea & 10~dB o más & \hfill dB & \caja & \caja & \hfill MHz \\
+  Solo sin patrón válido, carga de 50~$\Omega$ en TX1, PAUSA destildada y una pasada completa & 10~dB o más bajo el límite & \hfill dB & \caja & \caja & \\
+  PAUSA tildada y antena de vuelta & Hecho & & \caja & \caja & \\
+  Líneas a menos de 10~dB del fondo o de la emisión propia & Se anotan y no cuentan & & \caja & \caja & \\
+\end{chequeo}
 
 \noindent Archivos \campo{10cm}
-
-\vspace{4mm}
-\noindent Menor margen bajo el límite cerca de una línea \campo{1.5cm} dB, en \campo{2cm} MHz \qquad (pasa con 10~dB o más)
-
-\vspace{4mm}
-\noindent Líneas marcadas \campo{9cm}
 
 \cierreasrun
 
@@ -906,23 +929,17 @@ Siempre.
 
 Solo sin patrón válido.
 
-\begin{tildes}
-  \item Calibración conducida cargada, ninguna línea sin margen y PAUSA destildada.
-  \item Pasada completa en vertical, en la altura de calibración, traza .DAT guardada.
-  \item Botón~2 con esa traza.
-  \item Sin aviso de líneas sin margen, o ganancia subida a la mínima que muestra.
-  \item Pasada de verificación en la misma altura.
-  \item Todas las líneas a $\pm 2$~dB del límite.
-  \item Otras alturas y polarización horizontal medidas, solo para comprobar.
-\end{tildes}
+\begin{chequeo}
+  Calibración conducida cargada y PAUSA destildada & Sin líneas sin margen & & \caja & \caja & \\
+  Pasada completa en vertical, en la altura de calibración, traza .DAT guardada & Las 96 líneas, en dB$\mu$V/m & & \caja & \caja & \\
+  Botón~2 con esa traza & Sin aviso de líneas sin margen, o ganancia subida a la mínima que muestra & \hfill dB & \caja & \caja & \\
+  Pasada de verificación en la misma altura & Mayor diferencia con el límite, $\pm 2$~dB & \hfill dB & \caja & \caja & \\
+  Repeticiones del botón~2 & Las necesarias para cumplir $\pm 2$~dB & & \caja & \caja & \\
+  Líneas que no llegan al límite ni con la amplitud máxima & Se anotan y quedan fuera del criterio & & \caja & \caja & \\
+  Otras alturas y polarización horizontal, solo para comprobar & Líneas 10~dB o más sobre el piso & & \caja & \caja & \\
+\end{chequeo}
 
-\noindent Traza de la calibración \campo{5cm} \qquad Repeticiones del botón~2 \campo{1.5cm}
-
-\vspace{4mm}
-\noindent Mayor diferencia con el límite \campo{1.5cm} dB \qquad Ganancia final \campo{1.5cm} dB
-
-\vspace{4mm}
-\noindent Líneas fuera del criterio \campo{9cm}
+\noindent Traza de la calibración \campo{6cm}
 
 \cierreasrun
 
@@ -932,17 +949,13 @@ Solo sin patrón válido.
 
 Después del bloque~5, fuera de la cámara.
 
-\begin{tildes}
-  \item TX1 a la tinySA, con la misma ganancia y separación.
-  \item Peine calibrado capturado en dos pasadas.
-  \item Las dos pasadas coinciden dentro de 0,5~dB.
-  \item Patrón guardado (botón~3).
-\end{tildes}
+\begin{chequeo}
+  TX1 al analizador, con la misma ganancia y separación & Iguales a las del bloque~5 & \hfill dB & \caja & \caja & \\
+  Peine calibrado capturado en dos pasadas & Mayor diferencia entre pasadas, 0,5~dB o menos & \hfill dB & \caja & \caja & \\
+  Patrón guardado (botón~3) & Archivo con fecha, ganancia y separación & & \caja & \caja & \\
+\end{chequeo}
 
 \noindent Archivo de patrón \campo{8cm}
-
-\vspace{4mm}
-\noindent Mayor diferencia entre las dos pasadas \campo{1.5cm} dB \qquad (pasa con 0,5~dB o menos)
 
 \cierreasrun
 
@@ -952,21 +965,18 @@ Después del bloque~5, fuera de la cámara.
 
 Solo con patrón válido.
 
-\begin{tildes}
-  \item Bloque~1b hecho, con $\pm 1$~dB.
-  \item Mesa en el ángulo elegido y antena de medición vertical, en la altura de calibración.
-  \item 3.\textsuperscript{er} LED de la SDR encendido fijo.
-  \item MAX HOLD reiniciado y pasada completa.
-  \item Líneas cada 10~MHz, de 50~MHz a 1~GHz.
-  \item Traza guardada (imagen y datos).
-  \item Pasadas en las otras dos alturas.
-  \item Antena transmisora acostada, antena de medición horizontal y pasadas en las tres alturas.
-\end{tildes}
+\begin{chequeo}
+  Bloque~1b hecho & Todas las líneas a $\pm 1$~dB del patrón & & \caja & \caja & \\
+  Mesa en el ángulo de referencia y antena de medición vertical, en la altura de calibración & Iguales a la referencia & & \caja & \caja & \\
+  3.\textsuperscript{er} LED de la SDR & Encendido fijo & & \caja & \caja & \\
+  MAX HOLD reiniciado y pasada completa & Unos 12~min & \hfill min & \caja & \caja & \\
+  Líneas cada 10~MHz, de 50~MHz a 1~GHz & Las 96, ninguna falta & & \caja & \caja & \\
+  Traza guardada (imagen y datos) & Archivo .DAT & & \caja & \caja & \\
+  Pasadas en las otras dos alturas & Líneas 10~dB o más sobre el piso & & \caja & \caja & \\
+  Antena transmisora acostada, antena de medición horizontal y pasadas en las tres alturas & Líneas 10~dB o más sobre el piso & & \caja & \caja & \\
+\end{chequeo}
 
 \noindent Trazas \campo{12cm}
-
-\vspace{4mm}
-\noindent Líneas que faltan \campo{9cm}
 
 \cierreasrun
 
@@ -976,20 +986,17 @@ Solo con patrón válido.
 
 Siempre. Sin patrón válido solo se registra.
 
-\begin{tildes}
-  \item Planillas de niveles completas, una por polarización.
-  \item Criterio de continuidad aplicado línea por línea.
-  \item Líneas marcadas por el fondo o la emisión propia.
-  \item PAUSA tildada, programa cerrado y SDR desenchufada.
-  \item Trazas, fotos, archivos del software y este as run en una carpeta con la fecha.
-\end{tildes}
+\begin{chequeo}
+  Planillas de niveles completas, una por polarización & Todas las líneas anotadas & & \caja & \caja & \\
+  Líneas conformes & $\Delta$ dentro de $\pm 3{,}5$~dB & & \caja & \caja & \\
+  Líneas a revisar & $\Delta$ entre $\pm 3{,}5$ y $\pm 6$~dB, ninguna & & \caja & \caja & \\
+  Líneas no conformes & $\Delta$ más de $\pm 6$~dB, ninguna & & \caja & \caja & \\
+  Mayor diferencia con el límite, $|\Delta|$ & 3,5~dB o menos & \hfill dB & \caja & \caja & \\
+  Líneas marcadas por el fondo o la emisión propia & Se anotan y no cuentan & & \caja & \caja & \\
+  PAUSA tildada, programa cerrado y SDR desenchufada & Hecho & & \caja & \caja & \\
+  Trazas, fotos, archivos del software y este as run en una carpeta con la fecha & Carpeta completa & & \caja & \caja & \\
+\end{chequeo}
 
-\noindent Líneas conformes \campo{1.5cm} \qquad A revisar \campo{1.5cm} \qquad No conformes \campo{1.5cm}
-
-\vspace{4mm}
-\noindent Mayor diferencia con el límite, $|\Delta|$ \campo{1.5cm} dB
-
-\vspace{4mm}
 \noindent Carpeta \campo{10cm}
 
 \cierreasrun

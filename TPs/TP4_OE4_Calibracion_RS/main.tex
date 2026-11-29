@@ -1,7 +1,10 @@
 % ============================================================================
-% TP4 -- Procedimiento de calibración de RS (entregable OE4)
-% Plantilla basada en el TP1 (RE-TP-001). Un solo archivo .tex. Necesita en la
-% misma carpeta: logo_fiuba.png y logo_materia.png.
+% Master Procedure RS-TP-001 (TP4, entregable OE4)
+% Verificacion del campo de un ensayo de RS (IEC 61000-4-3) con una SDR como
+% receptor de referencia. Modelo: RE-TP-001 version 3.1 (TP1).
+% Un solo archivo .tex. Necesita en la misma carpeta: logo_fiuba.png,
+% logo_materia.png, fig_iec_nivel.png, fig_iec_ufa.png y fig_ventana_rs.png
+% (esta ultima sale de maqueta_ventana.py, con datos simulados).
 % Compilar con pdfLaTeX (Overleaf: Menu > Compiler > pdfLaTeX).
 % ============================================================================
 \documentclass[11pt,a4paper]{article}
@@ -22,21 +25,55 @@
 \usepackage{fancyhdr}
 \usepackage{tikz}
 \usetikzlibrary{babel}   % evita el choque entre TikZ y los atajos < > del español
+\usetikzlibrary{shapes.geometric,patterns}
+\usepackage{subcaption}  % un caption por figura
 \usepackage[hidelinks]{hyperref}
 
 % ---------------------------------------------------------------- datos ----
-\newcommand{\codigo}{OE4}
-\newcommand{\version}{0.1 (borrador)}
-\newcommand{\fecha}{21 de octubre de 2026}
+\newcommand{\codigo}{RS-TP-001}
+\newcommand{\version}{1.0}
+\newcommand{\fecha}{29 de noviembre de 2026}
 
 % Texto que hay que completar o confirmar antes de usar el documento
 \newcommand{\pendiente}[1]{\textcolor{red}{[#1]}}
 % Casillero vacio para completar a mano
 \newcommand{\casilla}{\rule{0pt}{4.2ex}}
 
+% Cierre de cada subprocedimiento: resultado, criterio de pasa y que hacer si falla
+\newcommand{\criterio}[3]{%
+  \par\medskip\noindent
+  \begin{tabular}{@{}p{2.2cm}p{13.2cm}@{}}
+    \toprule
+    Resultado & #1 \\
+    Pasa si   & #2 \\
+    Si falla  & #3 \\
+    \bottomrule
+  \end{tabular}\par\medskip}
+
+% Elementos del as run para completar a mano
+\newcommand{\caja}{\framebox[0.95em]{\rule{0pt}{0.55em}}}
+\newcommand{\campo}[1]{\underline{\hspace{#1}}}
+\newcommand{\lineas}[1]{\par\vspace{4mm}\foreach \n in {1,...,#1}{\noindent\rule{\linewidth}{0.3pt}\par\vspace{6.5mm}}}
+\newcommand{\cierreasrun}{%
+  \par\vspace{6mm}\noindent
+  Resultado \quad \caja~Pasa \quad \caja~Falla \hfill Hora \campo{2cm} \quad Firma \campo{4.5cm}
+  \par\vspace{6mm}\noindent Desvíos y observaciones
+  \lineas{4}}
+
+% Checklist de cada bloque del as run: paso, valor esperado y tolerancia,
+% valor medido, cumple o no cumple y notas
+\newenvironment{chequeo}{%
+  \par\begingroup\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.25}%
+  \begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{3.6cm}>{\rule[-1.4ex]{0pt}{4.2ex}}p{1.8cm}ccp{2.2cm}@{}}
+    \toprule
+    Paso & Valor esperado y tolerancia & Medido & Cumple & No cumple & Notas \\
+    \midrule \endhead
+    \bottomrule \endfoot}%
+  {\end{longtable}\endgroup}
+
 \pagestyle{fancy}
 \fancyhf{}
-\lhead{\small \codigo{} -- Procedimiento de calibración de RS}
+\lhead{\small \codigo{} -- Master Procedure de Susceptibilidad Radiada (RS)}
 \rhead{\small Versión \version}
 \cfoot{\small \thepage}
 
@@ -62,9 +99,11 @@
   {\large Compatibilidad Electromagnética (8664 y TB074)\par}
   {\large Trabajo Práctico N.\textsuperscript{o}~4 -- Entregable OE4\par}
   \vspace{1.6cm}
-  {\LARGE \bfseries Procedimiento de calibración de RS\par}
+  {\Large MASTER PROCEDURE\par}
+  \vspace{0.3cm}
+  {\LARGE \bfseries Verificación del campo de\\[2pt] Susceptibilidad Radiada (RS)\par}
   \vspace{0.6cm}
-  {\Large Comb Generator basado en Software Defined Radio (SDR)\par}
+  {\Large SDR como receptor de referencia\par}
   \vspace{0.8cm}
   {\large Código: \textbf{\codigo} \qquad Versión: \textbf{\version}\par}
   \vfill
@@ -73,6 +112,7 @@
     Autor               & Martín Ledesma \\
     Docentes            & Pablo Marino Belcaguy \\
                         & Walter Gustavo Fano \\
+    Laboratorio         & CETEM, Florencio Varela \\
     Fecha               & \fecha \\
     \bottomrule
   \end{tabular}
@@ -85,84 +125,973 @@
   \toprule
   Versión & Fecha & Cambios \\
   \midrule
-  0.1 (borrador) & \fecha & Primera emisión. \\
+  0.1 (borrador) & 21 de octubre de 2026 & Plantilla. \\
+  1.0 & \fecha & Primera emisión como Master Procedure, con el modelo del RE-TP-001 versión 3.1 y las correcciones de Pablo Marino Belcaguy a ese procedimiento. Procedimiento escrito, todavía sin probar. \\
   \bottomrule
 \end{tabular}
 
 \section*{Participantes}
 \begin{tabular}{@{}lp{10cm}@{}}
   \toprule
-  Persona & Función \\
+  Persona & Función en el ensayo \\
   \midrule
-  Martín Ledesma        & Autor. \\
-  Pablo Marino Belcaguy & Docente, revisión. \\
-  Walter Gustavo Fano   & Docente, revisión. \\
+  Martín Ledesma            & Arma la cruz, opera la SDR y el software desde afuera de la cámara y registra los resultados. \\
+  Operador del laboratorio  & Opera el generador, el amplificador, la antena transmisora y la sonda de campo, y hace la calibración del plano. \\
+  Pablo Marino Belcaguy     & Docente, revisión del procedimiento. \\
+  Walter Gustavo Fano       & Docente, revisión del procedimiento. \\
   \bottomrule
 \end{tabular}
 
+\newpage
 \tableofcontents
 \newpage
 
 % ============================================================================
-\section{Introducción}
+\section*{Master Procedure de Susceptibilidad Radiada (RS)}
+
+Procedimiento de laboratorio para verificar el campo de un ensayo de susceptibilidad radiada según IEC~61000-4-3, con una SDR bladeRF 2.0 micro xA9 como receptor de referencia y sin tocar la cadena del laboratorio.
+
+Este Master Procedure es la secuencia principal del ensayo y funciona como el programa principal de un código estructurado. Cada bloque llama a un subprocedimiento, que tiene sus pasos y detalles en un anexo, y entrega un resultado con su criterio de pasa o falla. El anexo~\ref{an:asrun} es el as run, la versión que se imprime y se completa en el laboratorio.
+
+Es un procedimiento escrito que todavía no se probó. Las tolerancias son una primera propuesta y se ajustan con la primera medición.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[font=\small,>=latex,x=1cm,y=1cm]
+    % piso y pared de la camara
+    \draw[line width=1.2pt] (-0.6,0) -- (14.4,0);
+    \draw[line width=1.2pt] (10.2,0) -- (10.2,4.9);
+    \node[above] at (5,4.9) {Cámara};
+    \node[above] at (12.3,4.9) {Sala de control};
+    % absorbente del piso
+    \foreach \x in {2.6,3.0,...,5.4}
+      \draw[gray, fill=gray!20] (\x,0) -- (\x+0.2,0.35) -- (\x+0.4,0) -- cycle;
+    % cadena del laboratorio, en gris
+    \draw[gray, line width=1pt] (1.0,0) -- (1.0,3.1);
+    \draw[gray, line width=0.8pt] (1.0,3.1) -- (1.9,3.1);
+    \foreach \x/\h in {1.25/0.45,1.45/0.38,1.65/0.30,1.85/0.22}
+      \draw[gray] (\x,3.1-\h) -- (\x,3.1+\h);
+    \node[gray, above, align=center] at (1.2,3.6) {Antena\\transmisora};
+    \node[gray, draw, align=center, minimum width=2.6cm] (gen) at (12.3,3.9) {Generador};
+    \node[gray, draw, align=center, minimum width=2.6cm] (amp) at (12.3,2.9) {Amplificador};
+    \node[gray, draw, align=center, minimum width=2.6cm] (pot) at (12.3,1.9) {Medidor de potencia};
+    \draw[gray,->] (gen) -- (amp);
+    \draw[gray,->] (amp) -- (pot);
+    \draw[gray] (pot.south) -- (12.3,0.25) -- (1.15,0.25) -- (1.15,2.9);
+    % cruz, tripode, caja y PC, en negro
+    \draw[dashed] (7.0,1.6) -- (7.0,4.6);
+    \node[right, align=left, font=\footnotesize] at (7.05,4.45) {Plano del\\UFA};
+    \draw (7.0,3.1) -- (6.5,0) (7.0,3.1) -- (7.5,0) (7.0,3.1) -- (7.0,0);
+    \draw[line width=2pt, brown!60!black] (7.0,2.6) -- (7.0,3.6);
+    \draw[line width=1.6pt] (6.88,3.45) -- (6.88,3.85) (6.88,2.35) -- (6.88,2.75);
+    \node[left, align=right, font=\footnotesize] at (6.75,3.1) {Cruz con\\4 antenas};
+    \draw[fill=gray!40] (7.7,0) rectangle (8.7,0.55);
+    \node[above, font=\footnotesize] at (8.2,0.55) {Caja};
+    \draw (7.0,2.6) .. controls (7.3,1.2) .. (7.9,0.55);
+    \draw[dashed, line width=0.9pt] (8.7,0.15) -- (13.6,0.15);
+    \node[draw, minimum width=1.2cm] at (13.6,0.95) {PC};
+    \draw[dashed, line width=0.9pt] (13.6,0.15) -- (13.6,0.65);
+    \node[below, font=\footnotesize] at (9.3,0.0) {USB óptico};
+    % distancia
+    \draw[<->] (1.9,4.3) -- (7.0,4.3) node[midway,above] {3~m (mínimo 1~m)};
+  \end{tikzpicture}
+  \caption{Disposición general de la verificación. En gris, la cadena del laboratorio, que no se toca. En negro, lo que agrega este procedimiento, la cruz con sus cuatro antenas en el plano del UFA, la caja con la SDR y el USB óptico hasta la PC.}
+  \label{fig:general}
+\end{figure}
+
+% ============================================================================
+\section{Objeto y alcance}
+
+El objeto de este Master Procedure es estandarizar y controlar de forma reproducible cómo se verifica el campo que un laboratorio genera en un ensayo de susceptibilidad radiada, entre una calibración del plano y la siguiente. Su alcance define la norma, la banda, los niveles, el montaje, el instrumental y los criterios de aceptación.
 
 \begin{itemize}
-  \item Objetivo del trabajo.
-  \item Alcance.
-  \item Contexto.
+  \item Se verifica el campo eléctrico en el plano de campo uniforme (UFA) del laboratorio, en su forma y en su nivel.
+  \item El instrumento de referencia es una SDR bladeRF 2.0 micro xA9 que lee a la vez dos de las cuatro antenas de una cruz fija.
+  \item Norma IEC~61000-4-3:2020, ensayo de inmunidad a campos electromagnéticos radiados de radiofrecuencia.
+  \item Banda de 80~MHz a 1~GHz, la que cubren el diseño de la cruz y los atenuadores. La norma llega a 6~GHz.
+  \item Niveles de ensayo de 1 a 30~V/m (tabla~\ref{tab:niveles}). La cruz ve el campo de calibración $E_L$, que es al menos 1,8 veces el de ensayo, y los atenuadores aguantan hasta el $E_L$ del nivel~4 (anexo~\ref{an:sdr}).
+  \item Las dos polarizaciones, vertical y horizontal.
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{@{}ccc@{}}
+    \toprule
+    Nivel & Campo de ensayo $E_T$ (V/m) & Campo de calibración $E_L$ mínimo (V/m) \\
+    \midrule
+    1 & 1  & 1,8 \\
+    2 & 3  & 5,4 \\
+    3 & 10 & 18 \\
+    4 & 30 & 54 \\
+    x & especial & 1,8\,$E_T$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Niveles de ensayo de IEC~61000-4-3:2020 (tabla~1 de la norma) y campo mínimo con que se calibra el plano para modulación AM del 80~\%, $E_L = 1{,}8\,E_T$ (sección~6.3.1 de la norma).}
+  \label{tab:niveles}
+\end{table}
+
+\subsection{Finalidad}
+
+\begin{itemize}
+  \item El laboratorio calibra su plano con su sonda isotrópica, como pide la norma, al menos una vez por año y cada vez que cambia algo de la cámara. Esa calibración no se toca.
+  \item La SDR no reemplaza a la sonda. Es un receptor relativo que guarda cómo vio el campo el día de una calibración del plano que pasó (el patrón) y en cada verificación posterior compara contra ese patrón.
+  \item Si el campo cambia de forma o de nivel respecto del patrón, cambió algo en la cadena del laboratorio (generador, amplificador, cables, antena transmisora, absorbentes) o en el montaje.
+  \item La forma sale de la diferencia entre dos antenas leídas a la vez, que cancela todo lo que es común a los dos canales. Cruzando los conectores se cancela también la diferencia entre los dos canales de la SDR. Por eso se controla con una tolerancia fina.
+  \item El nivel sale del promedio de las cuatro antenas y depende de la ganancia absoluta de la SDR, que puede cambiar entre encendidos. Por eso se controla con una tolerancia gruesa.
+  \item No se conecta ni se corta nada de la cadena de RF del laboratorio. La SDR solo recibe, y lo único que se le pide al operador es una pasada en CW al nivel de calibración.
+  \item La verificación es relativa al día del patrón, o sea que asume que ese día el campo era el correcto, porque la calibración del plano pasó.
 \end{itemize}
 
 % ============================================================================
-\section{Desarrollo}
+\section{Equipamiento y medios de ensayo}
 
-\subsection{Primera parte}
+Del laboratorio, que no se toca.
 
 \begin{itemize}
-  \item Contenido.
+  \item Cámara anecoica o semianecoica con absorbente en el piso entre la antena transmisora y el plano.
+  \item Generador de señal, amplificador de potencia, medidor de potencia directa y antena transmisora.
+  \item Sonda isotrópica de campo con su enlace de fibra óptica, solo para la calibración del plano.
+  \item Software de ensayo del laboratorio, con su calibración del plano.
 \end{itemize}
 
-% Ejemplo de tabla (borrar si no se usa)
+De este procedimiento.
+
+\begin{itemize}
+  \item SDR bladeRF 2.0 micro xA9, solo como receptor, con RX1 y RX2 a la vez.
+  \item Cruz de madera, sin partes metálicas salvo los conectores, con cuatro antenas telescópicas iguales de 30~cm, fijas, paralelas y sin rótula (o con la rótula trabada), y un pasador de dos posiciones a 90\textdegree{} en el eje (anexo~\ref{an:montaje}).
+  \item Trípode dieléctrico.
+  \item Cuatro cables coaxiales iguales, del mismo modelo y largo, de cada antena a la caja.
+  \item Caja metálica con ferrita pegada por dentro y dos pasamuros SMA, RX1 y RX2.
+  \item Dos atenuadores de 30~dB y dos de 20~dB, de 2~W o más, uno de cada uno por canal.
+  \item Dos cargas de 50~$\Omega$ para las antenas que no se leen.
+  \item Cable USB~3 óptico hasta la PC, afuera de la cámara.
+  \item PC con GNU Radio~3.10 y el flujo de recepción del RS-TP-001 (anexo~\ref{an:sdr}). \pendiente{El flujo está por escribir.}
+  \item Cinta para marcar el piso, cinta métrica, nivel de burbuja y cámara de fotos.
+\end{itemize}
+
+\subsection{Referencias}
+
+\begin{itemize}
+  \item IEC 61000-4-3:2020, Testing and measurement techniques. Radiated, radio-frequency, electromagnetic field immunity test. Secciones~5 (niveles), 6.3 (UFA y calibración del plano) y 8.4 (pasos de frecuencia).
+  \item bladeRF 2.0 micro, Nuand. Receptor de dos canales de 47~MHz a 6~GHz.
+  \item JCGM 100:2008, Guía para la expresión de la incertidumbre de medida (GUM), BIPM. Base de la sección~\ref{sec:incertidumbre} y del anexo~\ref{an:incertidumbre}.
+  \item Manual de la SDR (OE2), con el procedimiento funcional de la placa y sus cuidados.
+  \item Master Procedure de RE, RE-TP-001 (OE1), del que se toma la estructura.
+  \item Bitácora del proyecto SDR, con los experimentos EXP-01 a EXP-28.
+\end{itemize}
+
+\subsection{Precauciones}
+
+\begin{itemize}
+  \item No conectar nada a la cadena de RF del laboratorio ni cambiar su configuración. El generador, el amplificador y la sonda los maneja solo el operador del laboratorio.
+  \item Nunca conectar una antena a la SDR sin los 50~dB de atenuación del canal.
+  \item Nadie entra a la cámara con el amplificador encendido. Cada cambio de conexión en la caja se hace con el amplificador apagado, confirmado con el operador.
+  \item La SDR solo recibe. TX apagado, bias tee apagado y sin escribir la flash de la placa.
+  \item Esperar 15~min desde que se enciende la SDR antes de la primera pasada.
+  \item Si el programa se cierra solo o da errores de USB, pedir que apaguen el amplificador, desenchufar la SDR, esperar un minuto y volver a enchufarla.
+\end{itemize}
+
+% ============================================================================
+\section{Secuencia del ensayo}\label{sec:secuencia}
+
+La figura~\ref{fig:bloques} muestra los bloques del ensayo y lo que sale de cada uno. El camino depende de una sola pregunta, si hay un patrón válido para este montaje. El patrón es válido si se tomó en este laboratorio, el mismo día que una calibración del plano que pasó, con la cruz en las mismas marcas del piso, los mismos atenuadores y cables, el mismo campo $E_L$ y la misma polarización. La primera vez en cada laboratorio, cada vez que el laboratorio repite su calibración del plano y cada vez que cambia el montaje, no hay patrón válido.
+
+La tabla~\ref{tab:bloques} da el resultado y el criterio de cada bloque. Un bloque que no pasa no deja seguir con el siguiente. Se busca el desvío en la tabla~\ref{tab:desvios}, se aplica la acción y se repite el bloque. Todo desvío se anota en el as run. Los bloques~4 y 5 se hacen una vez en cada polarización.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}c>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{6.6cm}@{}}
+  \toprule
+  & Bloque & Resultado & Pasa si \\
+  \midrule
+  \endfirsthead
+  \toprule
+  & Bloque & Resultado & Pasa si \\
+  \midrule
+  \endhead
+  \bottomrule
+  % dos renglones vacios guardan el lugar del caption, asi longtable corta bien la pagina
+  \noalign{\vskip 8pt}
+  \multicolumn{4}{c}{} \\
+  \multicolumn{4}{c}{} \\
+  \endfoot
+  \bottomrule
+  \noalign{\vskip 8pt}
+  \caption{Resultado y criterio de pasa o falla de cada bloque.}\label{tab:bloques}\\
+  \endlastfoot
+    1 & Preparación del montaje. Siempre, con el amplificador apagado. & Cruz en las marcas, caja cerrada, PC afuera y fotos & La cruz coincide con las marcas y las fotos, la SDR ve los dos canales y empezó el calentamiento de 15~min \\
+    \addlinespace
+    2 & Ruido de fondo. Siempre, con el amplificador apagado. & Piso de cada canal en toda la banda & Los pisos de los dos canales difieren menos de 3~dB y no hay señales a más de 10~dB sobre el piso, o están anotadas \\
+    \addlinespace
+    3 & Calibración del plano por el laboratorio. Sin patrón válido, sin la cruz. & Informe de calibración del laboratorio, con la fecha y $E_L$ & Al menos 12 de los 16 puntos entre 0 y +6~dB en cada frecuencia, en las dos polarizaciones \\
+    \addlinespace
+    4 & Patrón de la cruz. Sin patrón válido, en cada polarización. & Archivo de patrón con la forma, la diferencia entre canales y el nivel por frecuencia & Las cuatro pasadas completas, sin saturación, la pasada repetida coincide en 0,5~dB y la diferencia entre canales de los dos pares coincide en 0,5~dB \\
+    \addlinespace
+    5 & Verificación. Con patrón válido, en cada polarización. & Archivo de la verificación, con lo mismo que el patrón & Las cuatro pasadas completas, sin saturación, y la diferencia entre canales de los dos pares coincide en 0,5~dB \\
+    \addlinespace
+    6 & Evaluación y registro. Siempre. & Planilla de resultados y carpeta con los archivos & La forma queda a $\pm 1{,}5$~dB del patrón y el nivel a $\pm 4$~dB, en todas las frecuencias que cuentan (conforme). Sin patrón válido solo se registra \\
+\end{longtable}
+\endgroup
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[font=\small,>=latex,
+      bloque/.style={draw, rounded corners=2pt, align=center, minimum width=5.6cm, minimum height=10mm, inner sep=3pt},
+      rama/.style={draw, rounded corners=2pt, align=center, text width=5.6cm, minimum height=10mm, inner sep=3pt},
+      extremo/.style={draw, rounded corners=7pt, minimum width=2.2cm, minimum height=6mm},
+      decision/.style={draw, diamond, aspect=2.6, align=center, inner sep=0pt, font=\footnotesize}]
+    \newcommand{\sale}[1]{\\ \textcolor{black!60}{\footnotesize #1}}
+    \node[extremo] (ini) at (0,0) {Inicio};
+    \node[bloque] (b1) at (0,-1.35)  {1. Preparación del montaje (anexo~\ref{an:montaje})\sale{cruz en las marcas, caja y fotos}};
+    \node[bloque] (b2) at (0,-2.85)  {2. Ruido de fondo (anexo~\ref{an:fondo})\sale{piso de cada canal}};
+    \node[decision] (d1) at (0,-4.55) {¿Hay patrón válido\\para este montaje?};
+    \node[rama] (b3) at (-3.9,-6.35) {3. Calibración del plano por el laboratorio (anexo~\ref{an:plano})\sale{informe del laboratorio}};
+    \node[rama] (b4) at (-3.9,-7.95) {4. Patrón de la cruz, en cada polarización (anexo~\ref{an:patron})\sale{archivo de patrón}};
+    \node[rama] (b5) at (3.9,-6.35)  {5. Verificación, en cada polarización (anexo~\ref{an:verificacion})\sale{archivo de la verificación}};
+    \node[bloque] (b6) at (0,-9.75)  {6. Evaluación y registro (anexo~\ref{an:registro})\sale{planilla de resultados}};
+    \node[extremo] (fin) at (0,-11.0) {Fin};
+    \draw[->] (ini) -- (b1);
+    \draw[->] (b1) -- (b2);
+    \draw[->] (b2) -- (d1);
+    \draw[->] (d1.west) -| node[pos=0.25,above] {No} (b3.north);
+    \draw[->] (d1.east) -| node[pos=0.25,above] {Sí} (b5.north);
+    \draw[->] (b3) -- (b4);
+    \draw[->] (b4.south) |- (b6.west);
+    \draw[->] (b5.south) |- (b6.east);
+    \draw[->] (b6) -- (fin);
+  \end{tikzpicture}
+  \caption{Bloques del Master Procedure. Entre paréntesis, el anexo con el subprocedimiento, y debajo, lo que sale de cada bloque.}
+  \label{fig:bloques}
+\end{figure}
+\newpage
+% ============================================================================
+\section{Desvíos posibles}\label{sec:desvios}
+
+Lo que puede salir distinto de lo previsto en cada bloque y qué hacer. Un desvío que no esté en la tabla se anota en el as run, con lo que se hizo, y se suma a esta tabla en la versión siguiente.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}c>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{8.8cm}@{}}
+  \toprule
+  Bloque & Desvío & Qué hacer \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Bloque & Desvío & Qué hacer \\
+  \midrule
+  \endhead
+  \bottomrule
+  % dos renglones vacios guardan el lugar del caption, asi longtable corta bien la pagina
+  \noalign{\vskip 8pt}
+  \multicolumn{3}{c}{} \\
+  \multicolumn{3}{c}{} \\
+  \endfoot
+  \bottomrule
+  \noalign{\vskip 8pt}
+  \caption{Desvíos posibles en cada bloque.}\label{tab:desvios}\\
+  \endlastfoot
+  Todos & El programa se cierra solo o da errores de USB & Pedir que apaguen el amplificador, desenchufar la SDR, esperar un minuto, volver a enchufarla, esperar los 15~min de calentamiento y repetir el bloque desde el principio. \\
+  \addlinespace
+  Todos & Hace falta entrar a la cámara durante una pasada & No entrar. Pedir que apaguen el amplificador y repetir la pasada entera. \\
+  \addlinespace
+  Todos & El patrón se perdió o no corresponde al laboratorio, las marcas, los atenuadores, $E_L$ o la polarización & No hay patrón válido. Seguir el camino del No en la próxima calibración del plano del laboratorio. \\
+  \addlinespace
+  1 & Las marcas del piso no están o no coinciden con las fotos & Reponerlas con la cinta métrica desde el centro del UFA del laboratorio y comparar con las fotos. Si no se pueden reponer, el patrón deja de ser válido. \\
+  \addlinespace
+  1 & La SDR no aparece o el flujo no ve los dos canales & Revisar el USB óptico y la alimentación de la SDR, y repetir. Si sigue, pasar el procedimiento funcional del manual de la SDR (OE2) afuera de la cámara. \\
+  \addlinespace
+  2 & Los pisos de los dos canales difieren 3~dB o más & Con el amplificador apagado, revisar los atenuadores y conectores del canal más alto y repetir. \\
+  \addlinespace
+  2 & Hay señales a más de 10~dB sobre el piso & Anotar su frecuencia. Las frecuencias del laboratorio a $\pm 1$~MHz de esas señales no cuentan. \\
+  \addlinespace
+  3 & El laboratorio no hace la calibración del plano ese día & No se puede tomar el patrón. Registrar los bloques 1 y 2, terminar y coordinar el patrón para la próxima calibración del plano. \\
+  \addlinespace
+  3 & La calibración del plano no pasa & Es un resultado del laboratorio. Anotarlo y terminar sin tomar el patrón. \\
+  \addlinespace
+  4 y 5 & La ventana avisa saturación (más de $-15$~dBm en un canal) & Pedir que apaguen el amplificador. Revisar los atenuadores y el $E_L$ pedido. Si $E_L$ supera los 54~V/m, sumar 10~dB de atenuación en los dos canales, lo que obliga a tomar un patrón nuevo. \\
+  \addlinespace
+  4 y 5 & Faltan frecuencias del laboratorio en la pasada & La pasada de la SDR es más lenta que la permanencia del laboratorio. Pedir una permanencia mayor, por ejemplo 2~s, y repetir la pasada. \\
+  \addlinespace
+  4 y 5 & Frecuencias a menos de 20~dB del piso & Anotarlas. No cuentan. Si son más del 10~\% de la banda, revisar los conectores de ese par y repetir. \\
+  \addlinespace
+  4 y 5 & La diferencia entre canales de los dos pares difiere más de 0,5~dB & La ganancia de algún canal cambió entre pasadas. Comprobar que pasaron los 15~min de calentamiento y repetir las cuatro pasadas. \\
+  \addlinespace
+  4 & La pasada repetida difiere más de 0,5~dB & Revisar los conectores de la caja y repetir las dos pasadas. \\
+  \addlinespace
+  6 & La forma queda entre $\pm 1{,}5$ y $\pm 2$~dB del patrón & Revisar la cruz contra las marcas y las fotos y repetir el bloque~5 en esa polarización. \\
+  \addlinespace
+  6 & La forma queda a más de $\pm 2$~dB del patrón & No conforme. El campo cambió de forma. Avisar al laboratorio, que revisa la posición de su antena, los absorbentes y los cables, y decide si repite la calibración del plano. \\
+  \addlinespace
+  6 & El nivel queda entre $\pm 4$ y $\pm 5$~dB del patrón & Apagar y encender la SDR, esperar el calentamiento y repetir el bloque~5. \\
+  \addlinespace
+  6 & El nivel queda a más de $\pm 5$~dB del patrón & No conforme. El campo cambió de nivel. Avisar al laboratorio, que revisa el amplificador, los cables, la antena y el archivo de calibración. \\
+  \addlinespace
+  6 & Falta un archivo del registro & Buscarlo en los respaldos del software antes de cerrar. \\
+\end{longtable}
+\endgroup
+
+% ============================================================================
+\section{Incertidumbre de medición}\label{sec:incertidumbre}
+
+La verificación es relativa al patrón, así que solo entra lo que mueve la lectura sin que cambie el campo. Cada contribución tiene distribución rectangular, \mbox{$u = a/\sqrt{3}$}, y se combinan con la raíz de la suma de los cuadrados. Hay un presupuesto para la forma y otro para el nivel, porque el nivel suma la ganancia absoluta de la SDR. El origen de cada valor está en el anexo~\ref{an:incertidumbre}.
+
 \begin{table}[H]
   \centering
-  \begin{tabular}{@{}ll@{}}
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    Contribución & $a$ (dB) & $u$ (dB) \\
+    \midrule
+    Repetibilidad de la diferencia entre pasadas & 0,3 & 0,17 \\
+    Reposición de la cruz en las marcas          & 1,0 & 0,58 \\
+    Residuo entre canales después de cruzar      & 0,3 & 0,17 \\
+    Cables, conectores y atenuadores             & 0,2 & 0,12 \\
+    Ruido de fondo                               & 0,1 & 0,06 \\
+    \midrule
+    Suma de los límites (peor caso)              & 1,9 & \\
+    Incertidumbre combinada $u_c$                &     & 0,64 \\
+    Incertidumbre expandida $U$ ($k=2$, 95~\%)   &     & 1,3 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Presupuesto de incertidumbre de la forma. Los $\pm 1{,}5$~dB del criterio salen de $U$, y los $\pm 2$~dB, de la suma de los límites.}
+  \label{tab:incert_forma}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    Contribución & $a$ (dB) & $u$ (dB) \\
+    \midrule
+    Ganancia de la SDR entre encendidos          & 3,0 & 1,73 \\
+    Temperatura después del calentamiento        & 0,5 & 0,29 \\
+    Reposición de la cruz en las marcas          & 1,0 & 0,58 \\
+    Cables, conectores y atenuadores             & 0,2 & 0,12 \\
+    Ruido de fondo                               & 0,1 & 0,06 \\
+    \midrule
+    Suma de los límites (peor caso)              & 4,8 & \\
+    Incertidumbre combinada $u_c$                &     & 1,85 \\
+    Incertidumbre expandida $U$ ($k=2$, 95~\%)   &     & 3,7 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Presupuesto de incertidumbre del nivel. Los $\pm 4$~dB del criterio salen de $U$, y los $\pm 5$~dB, de la suma de los límites.}
+  \label{tab:incert_nivel}
+\end{table}
+
+% ============================================================================
+\clearpage
+\appendix
+\section*{Anexos}
+\addcontentsline{toc}{section}{Anexos}
+
+Cada anexo de la A a la F es el subprocedimiento de un bloque, con sus pasos, su resultado y su criterio. Los anexos G y H tienen la configuración de la SDR y el origen de la incertidumbre, y el I es el as run.
+
+% ============================================================================
+\section{Preparación del montaje}\label{an:montaje}
+
+\subsection{La cruz}
+
+\begin{itemize}
+  \item Cuatro antenas telescópicas iguales de 30~cm, fijas y paralelas, a 25~cm del centro de la cruz. Vistas desde la antena transmisora, A1 queda arriba, A2 a la derecha, A3 abajo y A4 a la izquierda (figura~\ref{fig:cruz}).
+  \item Con el centro de la cruz en el centro del UFA, cada antena queda dentro del cuadro central de la grilla de 16 puntos de la norma, a mitad de camino entre dos de los cuatro puntos del medio.
+  \item El par vertical (A1 y A3) muestra cómo cambia el campo con la altura, que es donde más pesa el reflejo en el piso. El par horizontal (A2 y A4) muestra cómo cambia de un costado al otro. Son pares de posiciones, no de polarización.
+  \item Para cambiar de polarización se gira la cruz entera 90\textdegree, con el pasador del eje. Las antenas nunca se tocan, así que siguen paralelas entre sí.
+  \item Los cuatro coaxiales salen por el centro de la cruz, sobre el eje de giro, y bajan por el trípode hasta la caja. Al girar la cruz se tuercen un poco en lugar de doblarse.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  % escala 3,4 cm por metro. Grilla de 16 puntos de 1,5 m x 1,5 m, centro en (2.55,2.55)
+  \newcommand{\grilla}{%
+    \draw[gray!60] (0,0) rectangle (5.1,5.1);
+    \foreach \i in {0,1.7,3.4,5.1} \foreach \j in {0,1.7,3.4,5.1}
+      \fill[gray] (\i,\j) circle (2.2pt);
+    \draw[gray!60, dashed] (1.7,1.7) rectangle (3.4,3.4);
+    \draw[line width=3pt, brown!50] (2.55,1.7) -- (2.55,3.4) (1.7,2.55) -- (3.4,2.55);
+    \fill[black] (2.55,2.55) circle (2pt);}
+  \begin{subfigure}[b]{0.46\textwidth}
+  \centering
+  \begin{tikzpicture}[font=\footnotesize]
+    \grilla
+    \foreach \x/\y/\n/\p in {2.55/3.4/A1/right, 3.4/2.55/A2/right, 2.55/1.7/A3/right, 1.7/2.55/A4/left}
+      {\draw[line width=1.6pt] (\x,\y-0.51) -- (\x,\y+0.51); \node[\p] at (\x,\y+0.3) {\n};}
+    \draw[<->] (0,-0.35) -- (1.7,-0.35) node[midway,below] {0,5~m};
+    \draw[gray] (3.4,2.0) -- (3.4,0.9);
+    \draw[<->] (2.55,1.0) -- (3.4,1.0) node[midway,below] {25~cm};
+    \draw[<->] (5.45,0) -- (5.45,5.1) node[midway,right] {1,5~m};
+  \end{tikzpicture}
+  \caption{Polarización vertical.}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.46\textwidth}
+  \centering
+  \begin{tikzpicture}[font=\footnotesize]
+    \grilla
+    \foreach \x/\y/\n/\p in {3.4/2.55/A1/above, 2.55/1.7/A2/below, 1.7/2.55/A3/above, 2.55/3.4/A4/above}
+      {\draw[line width=1.6pt] (\x-0.51,\y) -- (\x+0.51,\y); \node[\p] at (\x+0.3,\y) {\n};}
+    \draw[<->] (0,-0.35) -- (1.7,-0.35) node[midway,below] {0,5~m};
+    \draw[<->] (5.45,0) -- (5.45,5.1) node[midway,right] {1,5~m};
+  \end{tikzpicture}
+  \caption{Polarización horizontal, con la cruz girada 90\textdegree.}
+  \end{subfigure}
+  \caption{La cruz vista desde la antena transmisora, sobre la grilla de 16 puntos del UFA (puntos grises). En línea de trazos, el cuadro central de la grilla. Al girar la cruz, el par A1 y A3 pasa a los costados y el par A2 y A4 pasa a arriba y abajo.}
+  \label{fig:cruz}
+\end{figure}
+
+\subsection{La caja}
+
+\begin{itemize}
+  \item Caja metálica cerrada con ferrita pegada por dentro, para que la SDR no reciba el campo por otro camino que las antenas.
+  \item Sobre una pared, dos pasamuros SMA, RX1 y RX2. Adentro, cada pasamuros va a su entrada por un atenuador de 30~dB y uno de 20~dB. Los atenuadores quedan siempre con su canal, así que al cruzar los conectores se cancelan junto con la ganancia del canal.
+  \item Los cuatro coaxiales llegan a la caja y se conectan a los pasamuros según la pasada (tabla~\ref{tab:pasadas}). Los dos que no se usan van a una carga de 50~$\Omega$.
+  \item El USB óptico sale por un agujero chico con ferrita. La SDR se alimenta dentro de la caja. \pendiente{Confirmar cómo se alimenta la SDR con el cable USB óptico elegido, por ejemplo con una batería por su entrada de continua.}
+  \item La caja va en el piso, detrás del trípode, del lado opuesto a la antena transmisora.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[font=\small,>=latex,
+      blq/.style={draw, fill=white, minimum height=7mm, inner sep=3pt, align=center}]
+    % caja con ferrita por dentro
+    \fill[pattern=north east lines, pattern color=black!45, even odd rule] (0,0) rectangle (9,4) (0.25,0.25) rectangle (8.75,3.75);
+    \draw[line width=1.2pt] (0,0) rectangle (9,4);
+    \node[above] at (4.5,4) {Caja metálica, con ferrita por dentro};
+    % pasamuros
+    \node[draw, fill=black, minimum size=2.5mm, inner sep=0] (p1) at (0,3.0) {};
+    \node[draw, fill=black, minimum size=2.5mm, inner sep=0] (p2) at (0,1.0) {};
+    \node[blq] (a1) at (1.5,3.0) {30 dB};
+    \node[blq] (b1) at (2.9,3.0) {20 dB};
+    \node[blq] (a2) at (1.5,1.0) {30 dB};
+    \node[blq] (b2) at (2.9,1.0) {20 dB};
+    \node[blq, minimum height=3cm, minimum width=2.2cm] (sdr) at (5.2,2.0) {bladeRF\\xA9};
+    \node[blq] (opt) at (7.5,2.0) {USB\\a fibra};
+    \draw (p1) -- (a1) -- (b1) -- (b1 -| sdr.west) node[pos=0.5,above] {RX1};
+    \draw (p2) -- (a2) -- (b2) -- (b2 -| sdr.west) node[pos=0.5,above] {RX2};
+    \draw (sdr) -- (opt);
+    \draw[dashed, line width=0.9pt] (opt) -- (11.2,2.0) node[right] {PC};
+    \node[anchor=north west, font=\footnotesize, align=left] at (9.2,1.85) {USB óptico,\\afuera de la cámara};
+    % coaxiales de las antenas, conectados como en la pasada 1
+    \draw (-3.0,3.0) node[left] {A1} -- (p1);
+    \draw (-3.0,1.0) node[left] {A3} -- (p2);
+    \draw (-3.0,2.3) node[left] {A2} -- (-1.6,2.3);
+    \node[draw, right, inner sep=2pt] at (-1.6,2.3) {50~$\Omega$};
+    \draw (-3.0,0.3) node[left] {A4} -- (-1.6,0.3);
+    \node[draw, right, inner sep=2pt] at (-1.6,0.3) {50~$\Omega$};
+  \end{tikzpicture}
+  \caption{La caja, conectada como en la pasada~1 (par vertical normal). Para cruzar se intercambian los coaxiales de RX1 y RX2 en los pasamuros. Los atenuadores y la SDR no se tocan.}
+  \label{fig:caja}
+\end{figure}
+
+\subsection{Pasos}
+
+\begin{enumerate}
+  \item Confirmar con el operador que el amplificador está apagado.
+  \item Armar el trípode en sus marcas del piso. La primera vez, marcar las tres patas con cinta y anotar las medidas desde el centro del UFA del laboratorio.
+  \item Poner el centro de la cruz en el centro del UFA y las antenas en el plano del UFA, a la distancia de la antena transmisora que usa el laboratorio. Nivelar la cruz con el nivel de burbuja.
+  \item Poner el pasador en la polarización a medir (antenas verticales para la polarización vertical).
+  \item Caja en el piso detrás del trípode, con los coaxiales conectados como en la pasada~1. USB óptico hasta la PC, afuera de la cámara, por el pasamuros de la cámara.
+  \item Encender la SDR y abrir el flujo. Comprobar que ve RX1 y RX2 y que la ganancia de RX es la del patrón (o la elegida, si no hay patrón). Anotar la hora, porque empieza el calentamiento de 15~min.
+  \item Fotografiar el montaje. Con patrón válido, compararlo con las fotos de referencia.
+\end{enumerate}
+
+\criterio{Cruz en las marcas, caja cerrada, PC afuera, fotos y hora de encendido.}{La cruz coincide con las marcas y las fotos de referencia, la SDR ve los dos canales y empezó el calentamiento de 15~min. Sin patrón válido, las fotos quedan como referencia.}{Desvíos del bloque~1 (tabla~\ref{tab:desvios}).}
+
+% ============================================================================
+\section{Ruido de fondo (Ambient Noise)}\label{an:fondo}
+
+\begin{enumerate}
+  \item Amplificador apagado, nadie dentro de la cámara y la puerta cerrada.
+  \item Botón Ruido de fondo. La SDR recorre la banda durante un minuto en MAX HOLD, con los dos canales.
+  \item Guardar las dos trazas. El software las usa después para saber qué frecuencias quedan 20~dB o más sobre el piso.
+  \item Anotar las señales a más de 10~dB sobre el piso, que pueden ser de la propia SDR o del ambiente.
+\end{enumerate}
+
+Este bloque también comprueba que los dos canales funcionan. Lo esperado es un piso parecido en los dos, unos 50~dB debajo de lo que llega a la SDR en las pasadas a 3~V/m (anexo~\ref{an:sdr}). \pendiente{Imagen de ejemplo del piso de los dos canales, después de la primera medición.}
+
+\criterio{Traza del piso de cada canal en toda la banda.}{Los pisos de los dos canales difieren menos de 3~dB y no hay señales a más de 10~dB sobre el piso, o están anotadas.}{Desvíos del bloque~2 (tabla~\ref{tab:desvios}).}
+
+% ============================================================================
+\section{Calibración del plano por el laboratorio}\label{an:plano}
+
+Solo sin patrón válido. La hace el laboratorio, con su sonda y su procedimiento, según la sección~6.3 de IEC~61000-4-3. Este procedimiento solo la pide, la registra y la usa como condición para tomar el patrón.
+
+\begin{itemize}
+  \item UFA preferido de 1,5 $\times$ 1,5~m, con una grilla de 16 puntos cada 0,5~m (figura~\ref{fig:iec_ufa}).
+  \item El campo es uniforme si en cada frecuencia queda entre 0 y +6~dB del valor nominal en al menos el 75~\% de los puntos, o sea 12 de los 16. Hasta 1~GHz se admite hasta +10~dB en no más del 3~\% de las frecuencias, si se informa.
+  \item Se hace sin EUT (figura~\ref{fig:iec_nivel}), con portadora sin modular (CW) y en las dos polarizaciones.
+  \item El campo de calibración $E_L$ es al menos 1,8 veces el de ensayo (tabla~\ref{tab:niveles}).
+  \item Pasos de frecuencia de no más del 1~\% de la frecuencia anterior (sección~8.4), o sea 254 frecuencias de 80~MHz a 1~GHz.
+  \item Distancia de 3~m entre la antena transmisora y el UFA, como preferida, y 1~m como mínimo.
+  \item La norma pide repetirla al menos una vez por año y cada vez que cambia algo de la cámara.
+\end{itemize}
+
+\begin{enumerate}
+  \item Con el amplificador apagado, sacar de la cámara el trípode con la cruz y la caja, sin desconectar nada. La SDR puede seguir encendida.
+  \item El laboratorio hace su calibración del plano en las dos polarizaciones.
+  \item Anotar la fecha, $E_L$, $E_T$, el método (campo constante o potencia constante), la distancia, el resultado y las frecuencias con más de +6~dB. Pedir una copia del informe.
+  \item Con el amplificador apagado, volver a poner el trípode y la caja en sus marcas y comparar con las fotos del bloque~1.
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\textwidth]{fig_iec_nivel.png}
+  \caption{Montaje para fijar el nivel del campo uniforme, sin EUT y con la sonda en el plano. Reproducido de IEC~61000-4-3:2020, figura~3 (\textcopyright{} IEC 2020).}
+  \label{fig:iec_nivel}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.55\textwidth]{fig_iec_ufa.png}
+  \caption{Dimensiones del UFA de 16 puntos. Reproducido de IEC~61000-4-3:2020, figura~4 (\textcopyright{} IEC 2020).}
+  \label{fig:iec_ufa}
+\end{figure}
+
+\criterio{Informe de calibración del laboratorio, con la fecha y $E_L$.}{Al menos 12 de los 16 puntos quedan entre 0 y +6~dB en cada frecuencia, en las dos polarizaciones, salvo las frecuencias informadas de hasta +10~dB.}{Es un resultado del laboratorio. No se toma el patrón (desvíos del bloque~3, tabla~\ref{tab:desvios}).}
+
+% ============================================================================
+\section{Patrón de la cruz}\label{an:patron}
+
+Solo sin patrón válido, el mismo día y después de una calibración del plano que pasó. Se hace una vez en cada polarización.
+
+\subsection{Las cuatro pasadas}
+
+En cada pasada, el laboratorio recorre la banda en CW, al campo $E_L$ y con la calibración del plano que acaba de hacer. La SDR lee a la vez las dos antenas del par. Cada pasada del laboratorio son 254 frecuencias con al menos 0,5~s en cada una, o sea unos 2~min, más lo que tarde su software.
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{@{}clccc@{}}
+    \toprule
+    Pasada & Par y conexión & RX1 & RX2 & Carga de 50~$\Omega$ \\
+    \midrule
+    1 & Vertical, normal    & A1 & A3 & A2 y A4 \\
+    2 & Vertical, cruzada   & A3 & A1 & A2 y A4 \\
+    3 & Horizontal, normal  & A2 & A4 & A1 y A3 \\
+    4 & Horizontal, cruzada & A4 & A2 & A1 y A3 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Conexión de las antenas en cada pasada. Los pares son de posición, así que con la cruz girada se usan las mismas conexiones.}
+  \label{tab:pasadas}
+\end{table}
+
+\subsection{Cuentas}
+
+En dB, lo que lee un canal es el campo en la antena, más la ganancia de la antena y su cable, más la ganancia del canal con sus atenuadores. Para un par de antenas $a$ y $b$, con $L_1$ y $L_2$ lo que leen RX1 y RX2 en una frecuencia,
+
+\begin{equation*}
+  d_n = (L_1 - L_2)_{\text{normal}} \qquad d_c = (L_1 - L_2)_{\text{cruzada}}
+\end{equation*}
+
+\begin{equation*}
+  D = \frac{d_n - d_c}{2} \qquad G = \frac{d_n + d_c}{2}
+\end{equation*}
+
+\begin{itemize}
+  \item $D$ es la forma, la diferencia de campo entre las dos antenas más la diferencia fija entre sus antenas y cables. La diferencia entre los dos canales se cancela.
+  \item $G$ es la diferencia entre los dos canales. Sale igual del par vertical y del horizontal, así que comparar las dos es un control de que la ganancia no cambió entre pasadas.
+  \item $N$ es el nivel, el promedio de las ocho lecturas de las cuatro pasadas. Cada antena se lee una vez con cada canal.
+\end{itemize}
+
+\subsection{Pasos}
+
+\begin{enumerate}
+  \item Cruz y caja en sus marcas, pasador en la polarización a medir y SDR con 15~min de calentamiento.
+  \item Pedirle al operador una pasada en CW, a $E_L$, con su calibración del plano, de 80~MHz a 1~GHz, en pasos del 1~\% y con su permanencia (0,5~s o más).
+  \item Con el amplificador apagado, conectar como en la pasada~1. Empezar pasada en la SDR, avisar al operador y esperar a que termine. La ventana muestra las frecuencias leídas.
+  \item Repetir el paso anterior para las pasadas 2, 3 y 4.
+  \item Repetir la pasada~4, sin tocar las conexiones. Tiene que coincidir con la primera dentro de 0,5~dB.
+  \item Evaluar. El software calcula $D$ de cada par, $G$ y $N$ en cada frecuencia y marca las que no cuentan. $G$ del par vertical y del horizontal tienen que coincidir dentro de 0,5~dB.
+  \item Guardar patrón. El archivo lleva la fecha, el laboratorio, la polarización, $E_L$, la ganancia de RX y la atenuación.
+  \item Con el amplificador apagado, girar la cruz 90\textdegree{} con el pasador y repetir desde el paso~2 en la otra polarización.
+\end{enumerate}
+
+La figura~\ref{fig:ventana} del anexo~\ref{an:sdr} muestra cómo se vería la ventana en una pasada. \pendiente{Imagen de ejemplo de un patrón, después de la primera medición.}
+
+\criterio{Archivo de patrón de cada polarización, con $D$ de cada par, $G$ y $N$ en cada frecuencia.}{Las cuatro pasadas están completas y sin saturación, la pasada repetida coincide dentro de 0,5~dB y $G$ de los dos pares coincide dentro de 0,5~dB.}{Desvíos de los bloques 4 y 5 (tabla~\ref{tab:desvios}).}
+
+% ============================================================================
+\section{Verificación}\label{an:verificacion}
+
+La medición de rutina, con patrón válido. Es igual al anexo~\ref{an:patron}, pero el laboratorio usa la calibración del plano vigente, la misma con que se tomó el patrón.
+
+\begin{enumerate}
+  \item Cruz y caja en sus marcas, pasador en la polarización a medir y SDR con 15~min de calentamiento.
+  \item Cargar patrón, el de este laboratorio y esta polarización. Comprobar que la ganancia de RX y la atenuación son las del patrón.
+  \item Pedirle al operador la misma pasada en CW que en el patrón, al mismo $E_L$.
+  \item Las cuatro pasadas de la tabla~\ref{tab:pasadas}, con el amplificador apagado en cada cambio de conexión.
+  \item Evaluar. $G$ de los dos pares tiene que coincidir dentro de 0,5~dB.
+  \item Guardar la verificación.
+  \item Con el amplificador apagado, girar la cruz 90\textdegree{} y repetir en la otra polarización.
+\end{enumerate}
+
+\criterio{Archivo de la verificación de cada polarización, con $D$ de cada par, $G$ y $N$ en cada frecuencia.}{Las cuatro pasadas están completas y sin saturación, y $G$ de los dos pares coincide dentro de 0,5~dB.}{Desvíos de los bloques 4 y 5 (tabla~\ref{tab:desvios}).}
+
+% ============================================================================
+\section{Evaluación y registro}\label{an:registro}
+
+\subsection{Criterio de aceptación}\label{sec:criterio}
+
+En cada frecuencia que cuenta, el software compara la verificación con el patrón.
+
+\begin{equation*}
+  \Delta D = D_{\text{verificación}} - D_{\text{patrón}} \qquad \Delta N = N_{\text{verificación}} - N_{\text{patrón}}
+\end{equation*}
+
+\begin{itemize}
+  \item Una frecuencia cuenta si queda 20~dB o más sobre el piso del bloque~2 en los dos canales, sin saturación y a más de 1~MHz de las señales anotadas en el bloque~2.
+  \item La diferencia fija entre antenas y cables está en el patrón y en la verificación, así que se cancela en $\Delta D$.
+  \item Los $\pm 1{,}5$ y $\pm 4$~dB son las incertidumbres expandidas, y los $\pm 2$ y $\pm 5$~dB, las sumas de los límites (sección~\ref{sec:incertidumbre}).
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Forma, $|\Delta D|$ & Nivel, $|\Delta N|$ & Resultado \\
+    \midrule
+    Hasta 1,5~dB     & Hasta 4~dB   & Conforme \\
+    De 1,5 a 2~dB    & De 4 a 5~dB  & Revisar y repetir el bloque~5 \\
+    Más de 2~dB      & Más de 5~dB  & No conforme, avisar al laboratorio \\
+    \bottomrule
+  \end{tabular}
+  \caption{Criterio de aceptación. Vale el peor resultado de la forma y del nivel.}
+  \label{tab:criterio}
+\end{table}
+
+Lo esperado es que $\Delta D$ quede cerca de 0~dB en toda la banda, como en la figura~\ref{fig:ventana}. Una forma que se aparta en una zona de frecuencias apunta a un cambio en la cámara o en la posición de la antena transmisora. Un nivel que se aparta en toda la banda apunta al amplificador, a los cables o al archivo de calibración.
+
+\subsection{Registro}
+
+\begin{itemize}
+  \item Planilla de resultados (tabla~\ref{tab:planilla}, en el as run), con la mayor $|\Delta D|$ de cada par y la mayor $|\Delta N|$, y la frecuencia en que se dan.
+  \item Gráficos de $D$ y $N$ de la verificación contra el patrón, en cada polarización.
+  \item Trazas del ruido de fondo, fotos del montaje e informe de calibración del laboratorio.
+  \item Archivos del software, patrón, verificación y respaldos.
+\end{itemize}
+
+\subsection{Cierre}
+
+Con el amplificador apagado, cerrar el programa, desenchufar la SDR y retirar la cruz y la caja. Guardar todo en una carpeta con la fecha.
+
+\criterio{Planilla de resultados y carpeta con todos los archivos.}{La forma queda a $\pm 1{,}5$~dB del patrón y el nivel a $\pm 4$~dB, en todas las frecuencias que cuentan (conforme). Sin patrón válido solo se registra.}{Forma entre $\pm 1{,}5$ y $\pm 2$~dB o nivel entre $\pm 4$ y $\pm 5$~dB, revisar y repetir el bloque~5. Más allá, no conforme. Desvíos del bloque~6 (tabla~\ref{tab:desvios}).}
+
+% ============================================================================
+\section{Configuración de la SDR}\label{an:sdr}
+
+\subsection{Recepción}
+
+\begin{itemize}
+  \item La SDR no sabe en qué frecuencia está el laboratorio. Recorre la banda en ventanas y en cada captura busca el tono del laboratorio, que es la señal más fuerte.
+  \item Los dos canales se capturan a la vez, con el mismo reloj, así que la diferencia entre RX1 y RX2 sale de la misma captura y no depende de cómo varíe el campo en el tiempo.
+  \item Para cada frecuencia del laboratorio guarda el nivel de cada canal y la diferencia de la captura en que el tono se vio más fuerte (MAX HOLD).
+  \item La pasada de la SDR por toda la banda tiene que durar menos que la permanencia del laboratorio en cada frecuencia, así cada frecuencia cae al menos una vez en una captura. Si no se llega, se pide una permanencia mayor, que la norma permite porque solo fija el mínimo de 0,5~s.
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{@{}lp{9.4cm}@{}}
     \toprule
     Parámetro & Valor \\
     \midrule
-    Parámetro 1 & Valor 1 \\
-    Parámetro 2 & Valor 2 \\
+    Placa                  & bladeRF 2.0 micro xA9, solo recepción, TX y bias tee apagados \\
+    Canales                & RX1 y RX2 a la vez \\
+    Banda                  & 80~MHz a 1~GHz \\
+    Tasa de muestreo       & 20 a 30~MSPS por canal, según lo que sostenga el USB con los dos canales. \pendiente{A medir.} \\
+    Ventanas               & De 35 a 52, de 18 a 27~MHz útiles (90~\% de la tasa), con solape. Cada frecuencia se lee en la ventana donde queda a más de 1~MHz del centro, lejos de la fuga del oscilador \\
+    Pasada de la SDR       & Toda la banda en menos de la permanencia del laboratorio. \pendiente{A medir.} \\
+    Ganancia de RX         & Manual y fija, sin control automático, la misma en el patrón y en la verificación. \pendiente{Valor a fijar en la primera medición.} \\
+    Atenuación             & 50~dB por canal (30 + 20~dB), de 2~W o más \\
+    Tope de entrada        & $-15$~dBm. Por encima, la ventana avisa saturación \\
+    Frecuencias que cuentan & 20~dB o más sobre el piso del bloque~2 en los dos canales \\
     \bottomrule
   \end{tabular}
-  \caption{Ejemplo de tabla.}
-  \label{tab:ejemplo}
+  \caption{Parámetros del receptor.}
+  \label{tab:sdr}
 \end{table}
 
-% Ejemplo de figura (descomentar y poner el archivo en la carpeta)
-% \begin{figure}[H]
-%   \centering
-%   \includegraphics[width=0.8\textwidth]{nombre_de_la_figura.png}
-%   \caption{Ejemplo de figura.}
-%   \label{fig:ejemplo}
-% \end{figure}
+\subsection{Atenuación}
 
-\subsection{Segunda parte}
+La cuenta se hace para el peor caso, una antena bien adaptada, como un dipolo de media onda en 250~MHz, que es la que más potencia junta. La potencia recibida es la densidad de potencia del campo por el área efectiva de la antena, con $G = 1{,}64$ y $\lambda = 1{,}2$~m,
 
-\begin{enumerate}
-  \item Paso 1.
-  \item Paso 2.
-\end{enumerate}
+\begin{equation*}
+  P = \frac{E^2}{120\pi}\,\frac{G\,\lambda^2}{4\pi}
+\end{equation*}
 
-% ============================================================================
-\section{Conclusiones}
+\begin{table}[H]
+  \centering
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    Campo en la cruz & Potencia recibida & Después de 50~dB \\
+    \midrule
+    1~V/m                      & $-3{,}0$~dBm & $-53{,}0$~dBm \\
+    3~V/m                      & $+6{,}5$~dBm & $-43{,}5$~dBm \\
+    10~V/m                     & $+17{,}0$~dBm & $-33{,}0$~dBm \\
+    18~V/m ($E_L$ del nivel 3) & $+22{,}1$~dBm & $-27{,}9$~dBm \\
+    30~V/m                     & $+26{,}5$~dBm & $-23{,}5$~dBm \\
+    54~V/m ($E_L$ del nivel 4) & $+31{,}6$~dBm (1,45~W) & $-18{,}4$~dBm \\
+    \bottomrule
+  \end{tabular}
+  \caption{Potencia que entrega un dipolo adaptado en 250~MHz y lo que llega a la SDR con 50~dB de atenuación.}
+  \label{tab:atenuacion}
+\end{table}
 
 \begin{itemize}
-  \item Conclusión.
+  \item Las antenas telescópicas de la cruz no están adaptadas y van a recibir menos, pero se diseña para el peor caso, así un error ajeno no puede romper la SDR.
+  \item Con el $E_L$ del nivel~4 llegan $-18$~dBm, todavía debajo del tope de $-15$~dBm, y el primer atenuador disipa 1,45~W, dentro de sus 2~W.
+  \item Los dos canales llevan los mismos atenuadores, que se cancelan en $D$ al cruzar los conectores.
 \end{itemize}
 
-% ============================================================================
-\section{Referencias}
+\subsection{Software}
 
-\begin{enumerate}
-  \item Autor, título, publicación, año.
-\end{enumerate}
+El software todavía no está escrito. La figura~\ref{fig:ventana} es una maqueta de su ventana, con datos simulados, para mostrar qué se ve durante una pasada.
+
+\begin{itemize}
+  \item Selectores de polarización, par y conexión, y la ganancia de RX fija a la vista.
+  \item Botones Ruido de fondo, Empezar pasada, Guardar patrón, Cargar patrón y Evaluar.
+  \item Arriba, el nivel de cada canal en MAX HOLD, con el piso del bloque~2 y el tope de entrada.
+  \item Abajo, la forma $D$ del par contra el patrón, con la banda de $\pm 1{,}5$~dB.
+  \item Al costado, la ventana en curso, las frecuencias leídas, la mayor diferencia con el patrón, el aviso de saturación y el resultado.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{fig_ventana_rs.png}
+  \caption{Maqueta de la ventana del software durante la pasada~2 del par vertical en una verificación, con datos simulados.}
+  \label{fig:ventana}
+\end{figure}
+
+% ============================================================================
+\section{Origen de los valores de la incertidumbre}\label{an:incertidumbre}
+
+\begin{itemize}
+  \item El campo del laboratorio, su antena, su amplificador y su calibración son lo que se verifica. Un cambio en ellos no es incertidumbre, es lo que el procedimiento detecta.
+  \item De cada contribución se conoce solo el límite $a$ (distribución rectangular), así que su incertidumbre es $u = a/\sqrt{3}$ (GUM, sección~4.3.7).
+  \item Las contribuciones son independientes y se suman sus cuadrados (GUM, sección~5.1.2). La incertidumbre expandida es $U = k\,u_c$, con $k = 2$ para cubrir alrededor del 95~\% de los casos (GUM, sección~6).
+  \item Como el procedimiento no se probó, casi todos los valores son estimaciones propias. Se confirman o se corrigen con la primera medición.
+\end{itemize}
+
+\begin{equation*}
+  u_{c,\text{forma}} = \sqrt{\textstyle\sum_i u_i^2} = 0{,}64~\text{dB} \qquad U_{\text{forma}} = 1{,}3~\text{dB}
+\end{equation*}
+\begin{equation*}
+  u_{c,\text{nivel}} = \sqrt{\textstyle\sum_i u_i^2} = 1{,}85~\text{dB} \qquad U_{\text{nivel}} = 3{,}7~\text{dB}
+\end{equation*}
+
+La repetibilidad de la diferencia entre pasadas vale 0,3~dB. Las dos lecturas de una diferencia salen de la misma captura, así que lo que se mueve entre pasadas es el ruido y la lectura del pico del tono. Por cable y con un analizador, la misma línea del peine repetida al final de una sesión varió de 0,1 a 0,3~dB (EXP-08, 26-09-2026). Es también la tolerancia de la pasada repetida del anexo~\ref{an:patron}, con margen.
+
+La reposición de la cruz en las marcas vale 1,0~dB y es una estimación propia. Cubre volver a armar el trípode sobre las mismas marcas, a la misma altura y con la cruz nivelada. Es menor que los 1,5~dB del montaje del RE-TP-001, porque las antenas están fijas en la cruz y nada se ajusta a mano.
+
+El residuo entre canales después de cruzar vale 0,3~dB. Cruzar cancela la diferencia entre canales solo si no cambió entre la pasada normal y la cruzada, que están a pocos minutos. Con 15~min de calentamiento se espera que cambie poco, y el control de $G$ entre los dos pares (0,5~dB) lo acota.
+
+Los cables, conectores y atenuadores valen 0,2~dB. Son siempre los mismos y entre pasadas solo se desconectan los coaxiales en los pasamuros de la caja.
+
+El ruido de fondo vale 0,1~dB. Una lectura que está 20~dB sobre el piso suma su potencia con la del ruido, y en el peor caso sube $10\log(1 + 10^{-2}) = 0{,}04$~dB. En una diferencia de dos lecturas es el doble.
+
+La ganancia de la SDR entre encendidos vale 3,0~dB y es una estimación propia, sin medir. La ganancia absoluta del receptor no está calibrada y puede cambiar al volver a encender la placa. Por eso entra solo en el nivel y es la razón de su tolerancia gruesa. \pendiente{Medirla por cable con un generador, en varios encendidos, antes de usar el procedimiento.}
+
+La temperatura después del calentamiento vale 0,5~dB y es una estimación propia. Cubre lo que se mueve la ganancia de la placa dentro de la caja cerrada durante las pasadas, una vez pasados los 15~min.
+
+% ============================================================================
+\clearpage
+\section{As run}\label{an:asrun}
+
+Para imprimir y llevar al laboratorio. Se completa a mano durante el ensayo. Las hojas de los bloques 4 y 5 se imprimen una vez por polarización.
+
+\subsection*{Datos del ensayo}
+
+\begin{tabular}{@{}lp{9.4cm}@{}}
+  Fecha \casilla & \campo{4cm} \\
+  Laboratorio \casilla & \campo{8cm} \\
+  Operadores \casilla & SDR \campo{4cm} \quad Laboratorio \campo{4cm} \\
+  ¿Hay patrón válido? \casilla & \caja~No, bloques 1 a 4 y 6 \qquad \caja~Sí, bloques 1, 2, 5 y 6 \\
+  Patrón usado \casilla & \campo{8cm} \\
+  Campo de ensayo y de calibración \casilla & $E_T$ \campo{1.5cm} V/m \qquad $E_L$ \campo{1.5cm} V/m \\
+  Distancia al UFA \casilla & \campo{2cm} m \\
+  Ganancia de RX \casilla & \campo{2cm} dB \\
+  Atenuación por canal \casilla & \caja~50~dB \qquad \caja~otra \campo{2cm} dB \\
+  Permanencia pedida \casilla & \campo{2cm} s \\
+\end{tabular}
+
+\subsection*{Resumen}
+
+Marcar el resultado de cada bloque. El detalle de cada uno está en las páginas siguientes.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}>{\rule[-1.4ex]{0pt}{4.2ex}}c>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{4.4cm}cccp{2.5cm}@{}}
+  \toprule
+  & Bloque & Pasa si & Pasa & Falla & No aplica & Observaciones \\
+  \midrule
+  1 & Preparación del montaje & Cruz en las marcas, dos canales y calentamiento & \caja & \caja & \caja & \\
+  2 & Ruido de fondo & Pisos a menos de 3~dB entre canales & \caja & \caja & \caja & \\
+  3 & Calibración del plano & 12 de 16 puntos entre 0 y +6~dB & \caja & \caja & \caja & \\
+  4 V & Patrón, vertical & Pasadas completas, repetida y $G$ en 0,5~dB & \caja & \caja & \caja & \\
+  4 H & Patrón, horizontal & Pasadas completas, repetida y $G$ en 0,5~dB & \caja & \caja & \caja & \\
+  5 V & Verificación, vertical & Pasadas completas y $G$ en 0,5~dB & \caja & \caja & \caja & \\
+  5 H & Verificación, horizontal & Pasadas completas y $G$ en 0,5~dB & \caja & \caja & \caja & \\
+  6 & Evaluación y registro & Forma a $\pm 1{,}5$~dB y nivel a $\pm 4$~dB & \caja & \caja & \caja & \\
+  \bottomrule
+\end{tabular}
+\endgroup
+
+\vspace{8mm}
+\noindent Resultado del ensayo \quad \caja~Conforme \quad \caja~Revisar \quad \caja~No conforme \quad \caja~Solo registro
+
+\vspace{10mm}
+\noindent Firma del operador \campo{3cm} \hfill Firma del laboratorio \campo{3cm}
+
+% ----------------------------------------------------------------------------
+\clearpage
+\subsection*{Bloque 1. Preparación del montaje (anexo~\ref{an:montaje})}
+
+Siempre, con el amplificador apagado.
+
+\begin{chequeo}
+  Amplificador apagado, confirmado con el operador & Apagado & & \caja & \caja & \\
+  Trípode en las marcas del piso & Las tres patas en sus marcas & & \caja & \caja & \\
+  Centro de la cruz & En el centro del UFA & \hfill m & \caja & \caja & altura \\
+  Plano de las antenas & En el plano del UFA, a la distancia del laboratorio & \hfill m & \caja & \caja & \\
+  Cruz nivelada y pasador & En la polarización a medir & & \caja & \caja & \caja~V \caja~H \\
+  Atenuadores de RX1 y RX2 & 30 + 20~dB en cada canal & & \caja & \caja & \\
+  Coaxiales en la caja & Como en la pasada~1 & & \caja & \caja & \\
+  Caja cerrada detrás del trípode, USB óptico hasta la PC afuera & Igual a las fotos de referencia & & \caja & \caja & \\
+  Flujo abierto & Ve RX1 y RX2 & & \caja & \caja & \\
+  Ganancia de RX & La del patrón & \hfill dB & \caja & \caja & \\
+  Hora de encendido de la SDR & 15~min antes del bloque 4 o 5 & & \caja & \caja & \hfill h \\
+  Fotos del montaje & Con patrón válido, iguales a las de referencia & & \caja & \caja & \\
+\end{chequeo}
+
+\cierreasrun
+
+% ----------------------------------------------------------------------------
+\clearpage
+\subsection*{Bloque 2. Ruido de fondo (anexo~\ref{an:fondo})}
+
+Siempre, con el amplificador apagado.
+
+\begin{chequeo}
+  Nadie en la cámara y la puerta cerrada & Hecho & & \caja & \caja & \\
+  Ruido de fondo durante un minuto, trazas guardadas & Los dos canales en toda la banda & & \caja & \caja & \\
+  Mayor diferencia entre los pisos de los dos canales & Menos de 3~dB & \hfill dB & \caja & \caja & \\
+  Señales a más de 10~dB sobre el piso & Ninguna, o anotadas & & \caja & \caja & \hfill MHz \\
+\end{chequeo}
+
+\noindent Archivos \campo{10cm}
+
+\cierreasrun
+
+% ----------------------------------------------------------------------------
+\clearpage
+\subsection*{Bloque 3. Calibración del plano por el laboratorio (anexo~\ref{an:plano})}
+
+Solo sin patrón válido.
+
+\begin{chequeo}
+  Trípode y caja fuera de la cámara, con el amplificador apagado & Fuera & & \caja & \caja & \\
+  Calibración del plano en las dos polarizaciones & Hecha por el laboratorio & & \caja & \caja & \\
+  Campo de calibración $E_L$ & 1,8\,$E_T$ o más & \hfill V/m & \caja & \caja & \\
+  Método del laboratorio & Campo constante o potencia constante & & \caja & \caja & \\
+  Resultado del laboratorio & 12 de 16 puntos entre 0 y +6~dB en cada frecuencia & & \caja & \caja & \\
+  Frecuencias con hasta +10~dB & 3~\% o menos, informadas & \hfill \% & \caja & \caja & \\
+  Trípode y caja de vuelta en las marcas & Iguales a las fotos del bloque~1 & & \caja & \caja & \\
+\end{chequeo}
+
+\noindent Informe del laboratorio \campo{8cm}
+
+\cierreasrun
+
+% ----------------------------------------------------------------------------
+\clearpage
+\subsection*{Bloque 4. Patrón de la cruz (anexo~\ref{an:patron})}
+
+Solo sin patrón válido. Una hoja por polarización. \quad \caja~Vertical \qquad \caja~Horizontal
+
+\begin{chequeo}
+  SDR con 15~min de calentamiento & Encendida desde las \campo{1.2cm} h & & \caja & \caja & \\
+  Pasada en CW pedida al operador & $E_L$, 80~MHz a 1~GHz, pasos del 1~\% & \hfill s & \caja & \caja & permanencia \\
+  Pasada 1, vertical normal (A1 a RX1, A3 a RX2) & Completa, sin saturación & & \caja & \caja & \\
+  Pasada 2, vertical cruzada (A3 a RX1, A1 a RX2) & Completa, sin saturación & & \caja & \caja & \\
+  Pasada 3, horizontal normal (A2 a RX1, A4 a RX2) & Completa, sin saturación & & \caja & \caja & \\
+  Pasada 4, horizontal cruzada (A4 a RX1, A2 a RX2) & Completa, sin saturación & & \caja & \caja & \\
+  Pasada 4 repetida & Mayor diferencia, 0,5~dB o menos & \hfill dB & \caja & \caja & \\
+  $G$ del par vertical menos $G$ del horizontal & 0,5~dB o menos & \hfill dB & \caja & \caja & \\
+  Frecuencias que no cuentan & Anotadas & & \caja & \caja & \hfill de 254 \\
+  Patrón guardado & Archivo con fecha, laboratorio, polarización, $E_L$, ganancia y atenuación & & \caja & \caja & \\
+\end{chequeo}
+
+\noindent Archivo de patrón \campo{8cm}
+
+\cierreasrun
+
+% ----------------------------------------------------------------------------
+\clearpage
+\subsection*{Bloque 5. Verificación (anexo~\ref{an:verificacion})}
+
+Solo con patrón válido. Una hoja por polarización. \quad \caja~Vertical \qquad \caja~Horizontal
+
+\begin{chequeo}
+  SDR con 15~min de calentamiento & Encendida desde las \campo{1.2cm} h & & \caja & \caja & \\
+  Patrón cargado & De este laboratorio y esta polarización & & \caja & \caja & \\
+  Ganancia de RX y atenuación & Las del patrón & \hfill dB & \caja & \caja & \\
+  Pasada en CW pedida al operador & El mismo $E_L$ y la misma permanencia del patrón & \hfill V/m & \caja & \caja & \\
+  Pasada 1, vertical normal & Completa, sin saturación & & \caja & \caja & \\
+  Pasada 2, vertical cruzada & Completa, sin saturación & & \caja & \caja & \\
+  Pasada 3, horizontal normal & Completa, sin saturación & & \caja & \caja & \\
+  Pasada 4, horizontal cruzada & Completa, sin saturación & & \caja & \caja & \\
+  $G$ del par vertical menos $G$ del horizontal & 0,5~dB o menos & \hfill dB & \caja & \caja & \\
+  Frecuencias que no cuentan & Anotadas & & \caja & \caja & \hfill de 254 \\
+  Verificación guardada & Archivo con fecha & & \caja & \caja & \\
+\end{chequeo}
+
+\noindent Archivo de la verificación \campo{8cm}
+
+\cierreasrun
+
+% ----------------------------------------------------------------------------
+\clearpage
+\subsection*{Bloque 6. Evaluación y registro (anexo~\ref{an:registro})}
+
+Siempre. Sin patrón válido solo se registra.
+
+\begin{chequeo}
+  Planilla de resultados completa & Las dos polarizaciones & & \caja & \caja & \\
+  Mayor $|\Delta D|$ de todos los pares & 1,5~dB o menos & \hfill dB & \caja & \caja & \\
+  Mayor $|\Delta N|$ & 4~dB o menos & \hfill dB & \caja & \caja & \\
+  Frecuencias que no cuentan & Anotadas & & \caja & \caja & \\
+  Amplificador apagado, programa cerrado, SDR desenchufada, cruz y caja retiradas & Hecho & & \caja & \caja & \\
+  Trazas, fotos, informe del laboratorio, archivos del software y este as run en una carpeta con la fecha & Carpeta completa & & \caja & \caja & \\
+\end{chequeo}
+
+\noindent Carpeta \campo{10cm}
+
+\cierreasrun
+
+% ----------------------------------------------------------------------------
+\clearpage
+\begin{table}[H]
+  \centering
+  \renewcommand{\arraystretch}{1.6}
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{|l|l|p{1.9cm}|p{1.9cm}|p{1.6cm}|p{2.2cm}|}
+    \hline
+    Polarización & Magnitud & Mayor valor (dB) & Frecuencia (MHz) & No cuentan & Resultado \\
+    \hline
+    Vertical   & $|\Delta D|$, par vertical   & & & & \\
+    \hline
+    Vertical   & $|\Delta D|$, par horizontal & & & & \\
+    \hline
+    Vertical   & $|\Delta N|$                 & & & & \\
+    \hline
+    Horizontal & $|\Delta D|$, par vertical   & & & & \\
+    \hline
+    Horizontal & $|\Delta D|$, par horizontal & & & & \\
+    \hline
+    Horizontal & $|\Delta N|$                 & & & & \\
+    \hline
+  \end{tabular}
+  \caption{Planilla de resultados. En Resultado va conforme, revisar o no conforme, según la tabla~\ref{tab:criterio}.}
+  \label{tab:planilla}
+\end{table}
 
 \end{document}

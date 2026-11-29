@@ -28,11 +28,15 @@
 
 % ---------------------------------------------------------------- datos ----
 \newcommand{\codigo}{OE7}
-\newcommand{\version}{0.1 (borrador)}
-\newcommand{\fecha}{7 de noviembre de 2026}
+\newcommand{\version}{1.0}
+\newcommand{\fecha}{26 de noviembre de 2026}
 
 % Texto que hay que completar o confirmar antes de usar el documento
 \newcommand{\pendiente}[1]{\textcolor{red}{[#1]}}
+% Parte pendiente: recuadro rojo con una nota de lo que falta
+\newcommand{\partependiente}[1]{\par\noindent\fcolorbox{red}{white}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\centering\textcolor{red}{#1}}}\par}
+% Casilla para marcar a mano
+\newcommand{\caja}{\framebox[0.95em]{\rule{0pt}{0.55em}}}
 
 \pagestyle{fancy}
 \fancyhf{}
@@ -83,6 +87,17 @@
 \end{titlepage}
 \pagenumbering{arabic}
 
+\section*{Control de versiones}
+\begin{tabular}{@{}llp{8cm}@{}}
+  \toprule
+  Versión & Fecha & Cambios \\
+  \midrule
+  0.1 (borrador) & 7 de noviembre de 2026 & Primera versión, con las dos corridas. \\
+  1.0 & \fecha & Cierre, con las correcciones de Pablo Marino Belcaguy. Referencias al JIG normalizado, comportamiento de cada punta, pérdida del RG58, escala de los gráficos y anexo con el procedimiento en forma de checklist. \\
+  \bottomrule
+\end{tabular}
+
+\vspace{8mm}
 \tableofcontents
 \newpage
 
@@ -107,12 +122,16 @@ En baja frecuencia $Z_t$ crece unos 20~dB por década. Después tiene una zona p
 
 Para medir $Z_t$ hay que hacer pasar por la punta una corriente conocida. La norma CISPR 16-1-2 usa un JIG coaxial adaptado a 50~$\Omega$, de modo que la corriente se calcula a partir de la tensión sobre la carga de 50~$\Omega$~[\ref{ref:cispr}]. La norma ISO 11452-4 pide además que el JIG tenga una ROE menor a 1,2. Si el JIG no está bien adaptado aparecen reflexiones, la corriente real deja de ser la que se supone y el resultado cambia de un laboratorio a otro~[\ref{ref:sekiguchi}]. El problema es que estos JIG son caros y muchos fabricantes no los venden.
 
+\partependiente{Pendiente: foto de un JIG normalizado y curva de $Z_t$ de una punta comercial (Fischer) medida con ese JIG, para comparar con las puntas caseras.}
+
 \subsection{Objetivo}
 
 Medir la impedancia de transferencia de dos puntas de corriente caseras con un montaje más sencillo que un JIG normalizado. Se usa un lazo de dos cables lo más corto posible, mucho menor que la longitud de onda, tomado de~[\ref{ref:paper}]. Se busca ver si el método da resultados útiles y si es repetible, comparando dos corridas hechas en días distintos.
 
 % ============================================================================
 \section{Equipos y montaje}
+
+La tabla~\ref{tab:equipos} detalla los instrumentos, los cables y las puntas usados.
 
 \begin{table}[H]
   \centering
@@ -133,7 +152,7 @@ Medir la impedancia de transferencia de dos puntas de corriente caseras con un m
   \label{tab:equipos}
 \end{table}
 
-El generador alimenta un cable RG58. En su extremo el vivo y la malla se separan en dos cables, uno rojo y uno negro, que forman un tramo de unos 10~cm con unos 5~cm entre ellos. El cable rojo pasa por el centro de la punta, sostenido con espuma para que quede centrado, y llega al vivo de un conector BNC de chasis. El negro se une al cuerpo del mismo conector con un cocodrilo, y en ese conector va la carga de 50~$\Omega$. La salida de la punta va al analizador por el RG213. La figura~\ref{fig:esquema} muestra el esquema y las figuras~\ref{fig:banco} a~\ref{fig:puntas} muestran el banco.
+El generador alimenta un cable RG58. En su extremo el vivo y la malla se separan en dos cables, uno rojo y uno negro, que forman un tramo de unos 10~cm con unos 5~cm entre ellos. El cable rojo pasa por el centro de la punta, sostenido con espuma para que quede centrado, y llega al vivo de un conector BNC de chasis. El negro se une al cuerpo del mismo conector con un cocodrilo, y en ese conector va la carga de 50~$\Omega$. La salida de la punta va al analizador por el RG213. Este lazo improvisado reemplaza al JIG normalizado, siguiendo el método de~[\ref{ref:paper}]. La figura~\ref{fig:esquema} muestra el esquema y las figuras~\ref{fig:banco} a~\ref{fig:puntas} muestran el banco.
 
 \begin{figure}[H]
   \centering
@@ -162,7 +181,7 @@ El generador alimenta un cable RG58. En su extremo el vivo y la malla se separan
   % misma altura para que las dos fotos queden como mosaico
   \includegraphics[height=7.2cm]{Imagenes/lazo.jpg}\hfill
   \includegraphics[height=7.2cm]{Imagenes/cable_rg213.jpg}
-  \caption{Extremo del lazo con el conector BNC de chasis (izquierda) y cable RG213 de 1~m (derecha).}
+  \caption{Extremo del lazo con el conector BNC de chasis (izquierda) y cable RG213 de 1~m (derecha). El lazo sigue el método de~[\ref{ref:paper}].}
   \label{fig:lazo}
 \end{figure}
 
@@ -182,6 +201,8 @@ El generador alimenta un cable RG58. En su extremo el vivo y la malla se separan
 
 % ============================================================================
 \section{Procedimiento}
+
+El anexo~\ref{an:checklist} tiene este mismo procedimiento en forma de checklist, para imprimir y completar durante la medición.
 
 \begin{enumerate}
   \item Armar el lazo y fijar la punta con cinta en el punto medio del tramo, con el cable rojo centrado. La punta no se mueve durante toda la medición.
@@ -205,7 +226,7 @@ Pasado a decibeles queda:
 \begin{equation}
   Z_t\,(\mathrm{dB\Omega}) = P_{SA}\,(\mathrm{dBm}) - P_{gen}\,(\mathrm{dBm}) + 20\log_{10}(50) + L
 \end{equation}
-donde $20\log_{10}(50) = 34{,}0$~dB y $L = 0{,}13$~dB es la pérdida del RG213 de 1~m con sus conectores, tomada de la hoja de datos del cable en el peor caso (150~MHz). Es el mismo cálculo de CISPR 16-1-2, con la diferencia de que se usa el nivel que indica el generador en lugar de medir la tensión sobre la carga.
+donde $20\log_{10}(50) = 34{,}0$~dB y $L = 0{,}13$~dB es la pérdida del RG213 de 1~m con sus conectores, tomada de la hoja de datos del cable en el peor caso (150~MHz). La pérdida del RG58 de 75~cm, entre el generador y el lazo, no se descontó. Es el mismo cálculo de CISPR 16-1-2, con la diferencia de que se usa el nivel que indica el generador en lugar de medir la tensión sobre la carga.
 
 % ============================================================================
 \section{Resultados}
@@ -238,14 +259,16 @@ Las figuras~\ref{fig:zt_circular} y~\ref{fig:zt_cuadrada} muestran $Z_t$ de cada
 Los valores de esta sección son el promedio de las dos corridas.
 
 \begin{itemize}
-  \item La punta circular es casi plana entre 40~kHz y 20~MHz, con 3,3~dB$\Omega$ de promedio (1,5~$\Omega$) y valores que van de 2,7 a 4,4~dB$\Omega$ contando las dos corridas. Por debajo de 40~kHz sube hasta 6,2~dB$\Omega$ en 10~kHz. Entre 20 y 50~MHz sube hasta unos 7~dB$\Omega$.
+  \item La punta circular es casi plana entre 40~kHz y 20~MHz, con 3,3~dB$\Omega$ de promedio (1,5~$\Omega$) y valores que van de 2,7 a 4,4~dB$\Omega$ contando las dos corridas. Por debajo de 40~kHz no cae, sino que sube, y a 10~kHz llega a 6,2~dB$\Omega$. Entre 20 y 50~MHz sube hasta unos 7~dB$\Omega$.
   \item La punta cuadrada sube unos 20~dB por década desde 10~kHz, como un transformador de corriente común, y es plana de 250~kHz a 8~MHz, con 7,5~dB$\Omega$ de promedio (2,4~$\Omega$) y valores que van de 6,7 a 7,8~dB$\Omega$ contando las dos corridas. Desde 10~MHz baja de a poco hasta 2,6~dB$\Omega$ en 35,5~MHz, y desde 40~MHz cae más rápido.
   \item En la punta cuadrada los valores medidos quedan dentro del rango de $Z_t$ que indica la etiqueta, de $-27$ a 10~dB$\Omega$.
 \end{itemize}
 
+La punta cuadrada tiene el comportamiento típico de una punta de corriente, con la subida de baja frecuencia, la zona plana y la caída en alta frecuencia. La circular no lo tiene. En baja frecuencia no muestra la subida de unos 20~dB por década, y se aparta de lo esperado en dos zonas, por debajo de 40~kHz y entre 20 y 50~MHz. La causa de ese comportamiento no se estudió en este trabajo.
+
 \subsection{Rango útil}
 
-Se toma como criterio que la punta funciona bien mientras cada punto queda cerca de sus vecinos, y que deja de funcionar cuando aparecen saltos grandes entre puntos cercanos. En la punta circular los saltos empiezan en 58~MHz en la corrida 1 y en 56~MHz en la corrida 2, así que su rango útil se toma hasta 50~MHz. En la cuadrada la curva empieza a caer más rápido desde 40~MHz y los saltos empiezan en 58~MHz en la corrida 1 y en 56~MHz en la corrida 2, así que su rango útil se toma hasta 35,5~MHz. Las dos quedan por debajo de los 90~MHz de la etiqueta. En la corrida 1 los puntos entre 56 y 63~MHz se midieron varias veces, yendo y viniendo en frecuencia, y el salto se repitió igual, así que no es un error de lectura.
+Se toma como criterio que la punta funciona bien mientras cada punto queda cerca de sus vecinos, y que deja de funcionar cuando aparecen saltos grandes entre puntos cercanos. En la punta circular los saltos empiezan en 58~MHz en la corrida 1 y en 56~MHz en la corrida 2, así que su rango útil se toma hasta 50~MHz. En la cuadrada la curva empieza a caer más rápido desde 40~MHz y los saltos empiezan en 58~MHz en la corrida 1 y en 56~MHz en la corrida 2, así que su rango útil se toma hasta 35,5~MHz. Las dos quedan por debajo de los 90~MHz de la etiqueta. La tabla~\ref{tab:resumen} resume la zona plana, el rango útil y la repetibilidad de cada punta. En la corrida 1 los puntos entre 56 y 63~MHz se midieron varias veces, yendo y viniendo en frecuencia, y el salto se repitió igual, así que no es un error de lectura.
 
 \begin{table}[H]
   \centering
@@ -320,5 +343,44 @@ En las dos puntas las diferencias crecen desde unos 20~MHz, en la misma zona don
   \item \label{ref:paper} O. Väänänen, ``Do-It-Yourself Current Probe Characterization for EMC Troubleshooting'', \textit{2014 International Symposium on Fundamentals of Electrical Engineering (ISFEE)}, Bucarest, 2014, doi 10.1109/ISFEE.2014.7050567.
   \item \label{ref:equipos} RIGOL, hoja de datos de la serie DSG800, y Siglent, hoja de datos de la serie SSA3000X.
 \end{enumerate}
+
+% ============================================================================
+\clearpage
+\appendix
+\section{Procedimiento en forma de checklist}\label{an:checklist}
+
+Para imprimir y completar durante la medición. Un paso que no pasa no deja seguir con el siguiente.
+
+\vspace{4mm}
+\noindent Fecha \underline{\hspace{2.6cm}} \quad Punta \underline{\hspace{2.6cm}} \quad Corrida \underline{\hspace{1.2cm}} \quad Operador \underline{\hspace{3cm}}
+
+\vspace{4mm}
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}c>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{5.0cm}>{\rule[-1.4ex]{0pt}{4.2ex}}cc>{\raggedright\arraybackslash}p{2.4cm}@{}}
+  \toprule
+  & Paso & Qué se mide y valor esperado & Pasa & Falla & Notas \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  1 & Lazo armado, con el cable rojo centrado con espuma y la punta fija con cinta en el punto medio del tramo & Tramo de unos 10~cm, con unos 5~cm entre los cables & \caja & \caja & \\
+  2 & Carga de 50~$\Omega$ en el conector BNC y cocodrilo firme sobre su cuerpo & Contacto firme, sin movimiento & \caja & \caja & \\
+  3 & Salida de la punta al analizador por el RG213 de 1~m & Siempre el mismo cable & \caja & \caja & \\
+  4 & Generador en 0~dBm, sin modulación & 0~dBm en pantalla & \caja & \caja & \\
+  5 & Analizador con nivel de referencia de 0~dBm, atenuación de 20~dB y preamplificador apagado & Esa configuración & \caja & \caja & \\
+  6 & De 9~kHz a 1~MHz, RBW y VBW de 100~Hz y span de 100~kHz. De 1 a 150~MHz, RBW y VBW de 100~kHz y span de 100~MHz & La configuración de la banda que se mide & \caja & \caja & \\
+  7 & En cada frecuencia, leer el pico con el marcador y anotar $P_{SA}$ & Una lectura por frecuencia, de las 55 de la serie & \caja & \caja & \\
+  8 & Generador apagado, leer el piso en la misma frecuencia & $P_{SA}$ al menos 10~dB sobre el piso & \caja & \caja & \\
+  9 & Calcular $Z_t$ con la ecuación del cálculo de la impedancia de transferencia & En la zona plana, unos 3,3~dB$\Omega$ en la circular y 7,5~dB$\Omega$ en la cuadrada & \caja & \caja & \\
+  10 & Comparar con una corrida anterior en la zona plana & Diferencia de 1~dB o menos & \caja & \caja & \\
+  11 & Repetir los pasos 1 a 10 con la otra punta & Las dos puntas medidas & \caja & \caja & \\
+\end{longtable}
+\endgroup
+
+\vspace{6mm}
+\noindent Resultado \quad \caja~Pasa \quad \caja~Falla \hfill Firma \underline{\hspace{4.5cm}}
 
 \end{document}

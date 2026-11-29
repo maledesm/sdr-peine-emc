@@ -1,7 +1,8 @@
 % ============================================================================
 % TP5 -- Paper, version 1 (entregable OE5)
-% Formato de EMC Europe: IEEE de congreso (IEEEtran), A4, dos columnas,
-% 6 carillas, en ingles.
+% Formato de EMC Europe: IEEE de congreso (IEEEtran), A4, dos columnas, en
+% ingles. Como parcial no tiene limite de paginas. El recorte a 6 carillas
+% queda para la version de EMC Europe (TP7).
 % Con autores. Si EMC Europe pide doble ciego, ver el bloque anonimo comentado.
 % Plantilla armada a partir del paper de referencia de la catedra (solo el
 % formato y la estructura, sin su texto).
@@ -58,21 +59,12 @@ Calibration}
 
 % Autores con el formato de EMC Europe (IEEEtran de congreso, como el paper de
 % Sole-Lloveras et al. de 2023): institucion en cursiva, ciudad y pais, y mail.
-% Sin la facultad, como en el paper de Pablo.
+% Sin la facultad, como en el paper de Pablo. Autor unico porque es el parcial
+% (indicacion de Pablo). Los docentes van en el Acknowledgment.
 \author{\IEEEauthorblockN{Martín Ledesma}
 \IEEEauthorblockA{\textit{University of Buenos Aires}\\
 Buenos Aires, Argentina \\
-maledesma@fi.uba.ar}
-\and
-\IEEEauthorblockN{Pablo Carlos Marino Belcaguy}
-\IEEEauthorblockA{\textit{University of Buenos Aires}\\
-Buenos Aires, Argentina \\
-pmarino@fi.uba.ar}
-\and
-\IEEEauthorblockN{Walter Gustavo Fano}
-\IEEEauthorblockA{\textit{University of Buenos Aires}\\
-Buenos Aires, Argentina \\
-gfano@fi.uba.ar}}
+maledesma@fi.uba.ar}}
 
 % Si EMC Europe 2027 pide revision doble ciego, reemplazar el bloque de arriba
 % por este y anonimizar tambien el CETEM y la UBA en la introduccion:
@@ -113,12 +105,20 @@ The remainder of this paper is organized as follows. Section~\ref{sec:state} rev
 
 Comb generators are a very common reference source for the verification of EMC measurement chains. Müllner et al.~\cite{mullner2007} describe a procedure in which a comb is measured once as a reference, and later measurements are compared against it. Moreover, comb generators can be used to compare different setups and how they affect the measurements~\cite{osabe2000}, or as the common artefact that makes interlaboratory comparisons of RE possible~\cite{aipu2018}. Still, their output drifts with the environmental conditions, such as temperature, so they need external calibration themselves~\cite{reader2008}.
 
-The work of Ameya and Kurokawa~\cite{ameya2015} addresses the same problem by synthesizing many lines between 9~kHz and 30~MHz with an FPGA-based arbitrary waveform generator, tuning each line individually and using the device for the periodic check of emission test equipment. SDRs have also been used as signal sources in EMC, to generate test pulses~\cite{perotoni2022} and to measure shielding effectiveness~\cite{perotoni2023}, and their output has been evaluated metrologically as a replacement for laboratory signal generators~\cite{dixe2024}. However, to the best of the authors' knowledge, no work has used an SDR to generate a calibrated comb above 30~MHz and verify an RE measurement chain with it.
+The work of Ameya and Kurokawa~\cite{ameya2015} addresses the same problem by synthesizing many lines between 9~kHz and 30~MHz with an FPGA-based arbitrary waveform generator, tuning each line individually and using the device for the periodic check of emission test equipment. SDRs have also been used as signal sources in EMC, to generate test pulses~\cite{perotoni2022} and to measure shielding effectiveness~\cite{perotoni2023}, and their output has been evaluated metrologically as a replacement for laboratory signal generators~\cite{dixe2024}. However, to the best of the author's knowledge, no work has used an SDR to generate a calibrated comb above 30~MHz and verify an RE measurement chain with it.
 
 % ============================================================================
 \section{SDR-Based Comb Generator}\label{sec:comb}
 
-The proposed comb generator is based on a bladeRF 2.0 micro xA9, a general-purpose SDR that can transmit from 47~MHz to 6~GHz with a maximum sample rate of 61.44~MS/s. The device is fitted with a generic 30~cm telescopic antenna and is powered and controlled through USB~3 from a PC, which should preferably be placed outside the chamber. The control software was developed in GNU Radio with the gr-osmosdr blocks, both of which are open source.
+The proposed comb generator is based on a bladeRF 2.0 micro xA9, a general-purpose SDR that can transmit from 47~MHz to 6~GHz with a maximum sample rate of 61.44~MS/s. The device is fitted with a generic 30~cm telescopic antenna and is powered and controlled through USB~3 from a PC, which should preferably be placed outside the chamber. The control software was developed in GNU Radio with the gr-osmosdr blocks, both of which are open source, and runs from the window shown in Fig.~\ref{fig:window}.
+
+% Captura de la ventana del flujo del EXP-28 (la misma del TP2)
+\begin{figure*}[htbp]
+  \centering
+  \includegraphics[width=0.85\textwidth]{fig_ventana.png}
+  \caption{Control window of the SDR-based comb (in Spanish) while it transmits the second line. It shows the current stage, line and carrier, the buttons of the conducted calibration, the radiated calibration and the reference pattern, and the level of each line by cable and in the chamber.}
+  \label{fig:window}
+\end{figure*}
 
 These characteristics reveal the main limitation of SDRs for this purpose, which is their bandwidth. The manufacturer specifies a maximum bandwidth of 56~MHz, but in practice the USB link of a common PC limits the sample rate to 30~MS/s, or 40~MS/s with large buffers. To overcome this, the generator emits a single tone that hops periodically between predefined frequencies, and the receiver gathers all the lines in MAX HOLD. This approach differs completely from that of Ameya and Kurokawa~\cite{ameya2015}, and allows a simpler system to achieve the same result at the cost of measurement time.
 
@@ -224,7 +224,7 @@ In a routine verification, the comb is first calibrated by cable until it reprod
 For each line, the difference between the measured level and the limit is classified in three ranges. Up to $\pm 3.5$~dB, the chain is considered unchanged. Between $\pm 3.5$ and $\pm 6$~dB, the setup is checked against the reference photographs and the measurement is repeated. Beyond $\pm 6$~dB, the chain has changed and its elements must be investigated.
 
 \subsection{Measurement Uncertainty}
-Since the verification is relative to the reference day, only the contributions that change the reading without a change in the chain are considered. The antenna factor, the cable loss and the receiver accuracy cancel out in the comparison. Each contribution has a rectangular distribution with half-width $a$, so $u = a/\sqrt{3}$, and they are combined as the root sum of squares~\cite{gum,cispr16-4-2}. Table~\ref{tab:uncertainty} lists them. The expanded uncertainty is $U = 3.3$~dB with $k = 2$, which defines the $\pm 3.5$~dB range of the criterion, and the sum of the half-widths, 5.9~dB, defines the $\pm 6$~dB range as a worst case.
+Since the verification is relative to the reference day, only the contributions that change the reading without a change in the chain are considered. The antenna factor, the cable loss and the receiver accuracy cancel out in the comparison. Each contribution has a rectangular distribution with half-width $a$, so \mbox{$u = a/\sqrt{3}$}, and they are combined as the root sum of squares~\cite{gum,cispr16-4-2}. Table~\ref{tab:uncertainty} lists them. The expanded uncertainty is $U = 3.3$~dB with $k = 2$, which defines the $\pm 3.5$~dB range of the criterion, and the sum of the half-widths, 5.9~dB, defines the $\pm 6$~dB range as a worst case.
 
 \begin{table}[htbp]
   \caption{Uncertainty budget of the verification}
@@ -252,7 +252,27 @@ Since the verification is relative to the reference day, only the contributions 
 \section{Results and Discussion}\label{sec:results}
 
 \subsection{Conducted Characterization}
-Before measuring inside the chamber, the comb must go through a conducted calibration. This calibration ensures that all lines fall close to their target and reduces the spread between them. The calibration is accepted when every line falls within $\pm 1$~dB of its target, so several iterations may be needed. Table~\ref{tab:conducted} shows the output levels measured by cable during this process.
+Before measuring inside the chamber, the comb must go through a conducted calibration. This calibration ensures that all lines fall close to their target and reduces the spread between them. The calibration is accepted when every line falls within $\pm 1$~dB of its target, so several iterations may be needed. Table~\ref{tab:conducted} and Fig.~\ref{fig:conducted} show the output levels measured by cable during this process.
+
+% Datos de una calibracion conducida real del EXP-28 (los mismos del TP2)
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[espectro, height=4.2cm, xmin=40, xmax=1010, ymin=-44, ymax=-30,
+        xlabel={Line frequency (MHz)}, ylabel={Level (dBm)},
+        legend style={font=\scriptsize, draw=gray!50, fill=white, at={(0.02,0.04)}, anchor=south west},
+        legend cell align=left]
+      \addplot[gray, dashed, mark=square*, mark size=0.8pt, mark options={solid}] table[x=linea,y=sin_calibrar]{fig_peine.dat};
+      \addlegendentry{No calibration}
+      \addplot[black, mark=*, mark size=0.8pt] table[x=linea,y=calibrada]{fig_peine.dat};
+      \addlegendentry{One iteration}
+      \addplot[black, densely dotted, line width=0.8pt] coordinates {(40,-33) (1010,-33)};
+      \addlegendentry{Target}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Output level of the 96 lines measured by cable, without calibration and after one iteration of the conducted calibration towards the flat target of $-33$~dBm.}
+  \label{fig:conducted}
+\end{figure}
 
 \begin{table}[htbp]
   \caption{Output level of the 96 lines measured by cable}
@@ -310,7 +330,27 @@ A preliminary measurement was carried out in the semi-anechoic chamber of CETEM,
   \label{fig:prelim}
 \end{figure}
 
-This measurement was successful, but it showed that a flat calibration was not enough, since the spread introduced by the antenna factor, the chamber and the ground reflection was far greater than expected. Even though the lines deviated within 1.1~dB by cable, their received levels spread over 19.5 to 26.5~dB, depending on the antenna height. The reading was also very sensitive to the geometry and to the placement of every device and antenna, as expected. These results led to the radiated calibration against the limit and to the fixed geometry described in Section~\ref{sec:procedure}.
+This measurement was successful, but it showed that a flat calibration was not enough, since the spread introduced by the antenna factor, the chamber and the ground reflection was far greater than expected. Even though the lines deviated within 1.1~dB by cable, their received levels spread over 19.5 to 26.5~dB, depending on the antenna height (Fig.~\ref{fig:heights}).
+
+% Datos del receptor del CETEM, nivel de cada linea a tres alturas (los mismos del TP3)
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[espectro, height=4.2cm, xmin=40, xmax=1000, ymin=60, ymax=105,
+        xlabel={Line frequency (MHz)}, ylabel={Level (dB$\mu$V/m)},
+        legend style={font=\scriptsize, draw=none, fill=none, at={(0.5,1.03)}, anchor=south},
+        legend columns=3]
+      \addplot[black, mark=*, mark size=1.1pt] table[x=linea,y=h1]{fig_alturas.dat};
+      \addlegendentry{1 m\quad}
+      \addplot[gray, dashed, mark=square*, mark size=1pt, mark options={solid}] table[x=linea,y=h2]{fig_alturas.dat};
+      \addlegendentry{2 m\quad}
+      \addplot[gray!55, densely dotted, mark=triangle*, mark size=1.3pt, mark options={solid}] table[x=linea,y=h3]{fig_alturas.dat};
+      \addlegendentry{3 m}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Level of each comb line in the preliminary measurement, in vertical polarization, with the receiving antenna at three heights. The comb was flat within 1.1~dB by cable.}
+  \label{fig:heights}
+\end{figure} The reading was also very sensitive to the geometry and to the placement of every device and antenna, as expected. These results led to the radiated calibration against the limit and to the fixed geometry described in Section~\ref{sec:procedure}.
 
 Several spurious emissions appeared at carrier frequencies, together with some isolated peaks at 265, 885 and 944~MHz. Their cause was not confirmed. The PC that controlled the SDR was on the table, inside the chamber, and it was kept in exactly the same position for every measurement. Before measuring the comb, the emissions of the PC and of the SDR in pause were measured and compared with the noise floor, and they showed no clear spurious emissions.
 
@@ -321,6 +361,10 @@ Several spurious emissions appeared at carrier frequencies, together with some i
 \section{Conclusion}\label{sec:conclusion}
 
 \partependiente{Pending: conclusion and future work, after the final measurement.}
+
+\section*{Acknowledgment}
+
+The author thanks Pablo Carlos Marino Belcaguy and Walter Gustavo Fano, professors of the Electromagnetic Compatibility course of the University of Buenos Aires, for their guidance, and Federico Martinez and the staff of CETEM for their help with the measurements in the semi-anechoic chamber.
 
 % ============================================================================
 % Las referencias van en el orden en que se citan por primera vez

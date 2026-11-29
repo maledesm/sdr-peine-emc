@@ -30,8 +30,11 @@
 
 % ---------------------------------------------------------------- datos ----
 \newcommand{\codigo}{OE2}
-\newcommand{\version}{3.0}
-\newcommand{\fecha}{5 de noviembre de 2026}
+\newcommand{\version}{3.1}
+\newcommand{\fecha}{26 de noviembre de 2026}
+
+% Parte pendiente: recuadro rojo con una nota de lo que falta
+\newcommand{\partependiente}[1]{\par\noindent\fcolorbox{red}{white}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\centering\textcolor{red}{#1}}}\par}
 
 % Columna de tabla con texto alineado a la izquierda
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
@@ -130,7 +133,8 @@
   2.0 (borrador) & 26 de octubre de 2026 & Manual de la SDR como instrumento, con gráficos de mediciones propias. \\
   2.1 (borrador) & 26 de octubre de 2026 & Texto en párrafos, con listas solo para pasos y reglas. \\
   2.2 (borrador) & 26 de octubre de 2026 & Defectos y nivel de salida en listas, sin dos puntos dentro de las oraciones. \\
-  3.0 & \fecha & Procedimiento funcional paso a paso, con criterio de pasa o falla en cada paso, según las correcciones de Pablo Marino Belcaguy. La descripción de la placa pasa a anexos. \\
+  3.0 & 5 de noviembre de 2026 & Procedimiento funcional paso a paso, con criterio de pasa o falla en cada paso, según las correcciones de Pablo Marino Belcaguy. La descripción de la placa pasa a anexos. \\
+  3.1 & \fecha & Correcciones de Pablo Marino Belcaguy. Anexo con una corrida de ejemplo hecha por otra persona (pendiente), y el analizador de espectro sin marca. \\
   \bottomrule
 \end{tabular}
 
@@ -453,5 +457,13 @@ Para imprimir y tildar mientras se sigue el procedimiento.
 
 \vspace{6mm}
 \noindent Resultado \quad \caja~Pasa los 16 pasos \quad \caja~No pasa \hfill Firma \underline{\hspace{4.5cm}}
+
+% ============================================================================
+\clearpage
+\section{Corrida de ejemplo}\label{an:corrida}
+
+Una corrida completa del procedimiento funcional hecha por una persona que no participó en su redacción, siguiendo solo este manual. Muestra la planilla del anexo~\ref{an:planilla} completa y las figuras de cada etapa, para que quien use el manual sepa qué tiene que ver en cada paso.
+
+\partependiente{Pendiente: corrida de ejemplo, con la planilla completa, las capturas del analizador y de la ventana del flujo en cada etapa, el nombre de quien la hizo y la fecha.}
 
 \end{document}
