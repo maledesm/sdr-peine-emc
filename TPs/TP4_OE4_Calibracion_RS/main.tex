@@ -543,79 +543,12 @@ Cada anexo de la A a la F es el subprocedimiento de un bloque, con sus pasos, su
 \subsection{La caja}
 
 \begin{itemize}
-  \item Caja metálica cerrada con ferrita pegada por dentro, para que la SDR no reciba el campo por otro camino que las antenas (figura~\ref{fig:caja_corte}).
+  \item Caja metálica cerrada con ferrita pegada por dentro, para que la SDR no reciba el campo por otro camino que las antenas (figura~\ref{fig:caja}).
   \item Sobre una pared, dos pasamuros SMA, RX1 y RX2. Adentro, cada pasamuros va a su entrada por un atenuador de 50~dB. Los atenuadores quedan siempre con su canal, así que al cruzar los conectores se cancelan junto con la ganancia del canal.
-  \item Los cuatro coaxiales llegan a la caja y se conectan a los pasamuros según la pasada (tabla~\ref{tab:pasadas}). Los dos que no se usan van a una carga de 50~$\Omega$.
+  \item Los cuatro coaxiales llegan a la caja y se conectan a los pasamuros según la pasada (tabla~\ref{tab:pasadas} y figura~\ref{fig:conexiones}). Los dos que no se usan van a una carga de 50~$\Omega$.
   \item El USB óptico sale por un agujero chico con ferrita. La SDR se alimenta dentro de la caja, con una batería por su entrada de continua, porque el USB óptico no lleva alimentación.
   \item La caja va en el piso, detrás del trípode, del lado opuesto a la antena transmisora.
 \end{itemize}
-
-\begin{figure}[H]
-  \centering
-  \begin{tikzpicture}[font=\footnotesize,>=latex,x=1cm,y=1cm]
-    % caja en perspectiva, profundidad (1.4,1.0), sin la pared del frente
-    % pared del fondo con las placas de ferrita
-    \fill[gray!75] (1.4,1.0) rectangle (6.2,4.2);
-    \foreach \x in {2.6,3.8,5.0} \draw[gray!35] (\x,1.0) -- (\x,4.2);
-    \foreach \y in {2.07,3.13} \draw[gray!35] (1.4,\y) -- (6.2,\y);
-    % piso y pared izquierda por dentro
-    \fill[gray!55] (0,0) -- (4.8,0) -- (6.2,1.0) -- (1.4,1.0) -- cycle;
-    \fill[gray!45] (0,0) -- (1.4,1.0) -- (1.4,4.2) -- (0,3.2) -- cycle;
-    % SDR apoyada en el piso
-    \draw[fill=gray!15] (1.2,0.3) rectangle (3.2,0.65);
-    \draw[fill=gray!5] (1.2,0.65) -- (3.2,0.65) -- (3.6,0.95) -- (1.6,0.95) -- cycle;
-    \draw[fill=gray!30] (3.2,0.3) -- (3.6,0.6) -- (3.6,0.95) -- (3.2,0.65) -- cycle;
-    \node at (2.2,0.47) {SDR};
-    % bateria
-    \draw[fill=gray!15] (3.9,0.3) rectangle (4.4,0.75);
-    \draw[fill=gray!5] (3.9,0.75) -- (4.4,0.75) -- (4.65,0.95) -- (4.15,0.95) -- cycle;
-    \draw (3.9,0.55) -- (3.6,0.55);
-    % atenuadores colgados de los pasamuros, con su coaxial hasta la SDR
-    \foreach \x/\n in {2.2/RX1,3.35/RX2} {
-      \draw[line width=1pt] (\x,3.2) -- (\x,3.1);
-      \draw[fill=gray!10] (\x-0.17,1.95) rectangle (\x+0.17,3.1);
-      \node[rotate=90] at (\x,2.52) {\scriptsize 50 dB};
-      \draw[line width=1pt] (\x,1.95) -- (\x,0.85);
-    }
-    % USB por dentro hasta la pared derecha
-    \draw[dashed, line width=0.9pt] (3.6,0.75) -- (5.5,1.6);
-    % pared derecha y tapa, por fuera
-    \draw[fill=gray!25] (4.8,0) -- (6.2,1.0) -- (6.2,4.2) -- (4.8,3.2) -- cycle;
-    \draw[fill=gray!12] (0,3.2) -- (1.4,4.2) -- (6.2,4.2) -- (4.8,3.2) -- cycle;
-    % pared del frente sacada
-    \draw[gray, dashed] (0,0) rectangle (4.8,3.2);
-    \draw (0,0) -- (1.4,1.0) (4.8,0) -- (6.2,1.0);
-    % pasamuros en la tapa y coaxiales hacia la cruz
-    % el pasamuros esta en la tapa y el atenuador cuelga justo debajo
-    \foreach \x/\n in {2.2/RX1,3.35/RX2} {
-      \draw[line width=1.6pt] (\x,3.55) -- (\x,5.4);
-      \draw[fill=black] (\x,3.55) ellipse (0.16 and 0.08);
-      \node[right] at (\x+0.05,3.85) {\n};
-    }
-    \node[above, align=center] at (2.8,5.4) {Coaxiales de la cruz,\\según la pasada (tabla~\ref{tab:pasadas})};
-    % USB optico afuera, con su ferrita
-    \draw[fill=black] (5.5,1.6) ellipse (0.07 and 0.12);
-    \draw[dashed, line width=0.9pt] (5.5,1.6) -- (9.0,1.6);
-    \draw[fill=gray!60] (6.9,1.42) rectangle (7.4,1.78);
-    \node[above] at (8.1,1.75) {USB óptico a la PC};
-    \node[below] at (7.15,1.4) {Ferrita};
-    % referencias a la izquierda
-    \draw[gray] (-0.7,3.55) -- (2.04,3.55);
-    \node[left] at (-0.7,3.55) {Pasamuros SMA};
-    \draw[gray] (-0.7,2.7) -- (0.5,2.7);
-    \node[left] at (-0.7,2.7) {Caja de metal};
-    \draw[gray] (-0.7,2.2) -- (2.03,2.2);
-    \node[left] at (-0.7,2.2) {Atenuador de 50~dB};
-    \draw[gray] (-0.7,1.55) -- (1.6,1.55);
-    \node[left] at (-0.7,1.55) {Ferrita por dentro};
-    \draw[gray] (-0.7,0.47) -- (1.2,0.47);
-    \node[left] at (-0.7,0.47) {SDR bladeRF xA9};
-    \draw[gray] (4.15,0.75) -- (4.15,-0.4) -- (-0.7,-0.4);
-    \node[left] at (-0.7,-0.4) {Batería};
-  \end{tikzpicture}
-  \caption{La caja en corte, sin la pared del frente. Cada pasamuros de la tapa baja a su atenuador de 50~dB y a su entrada de la SDR. La SDR se alimenta con la batería y sale por el USB óptico, que atraviesa la pared por un agujero con ferrita.}
-  \label{fig:caja_corte}
-\end{figure}
 
 \begin{figure}[H]
   \centering
@@ -635,6 +568,8 @@ Cada anexo de la A a la F es el subprocedimiento de un bloque, con sus pasos, su
     \draw (p1) -- (a1) -- (a1 -| sdr.west) node[pos=0.5,above] {RX1};
     \draw (p2) -- (a2) -- (a2 -| sdr.west) node[pos=0.5,above] {RX2};
     \draw (sdr) -- (opt);
+    \node[blq] (bat) at (7.5,0.9) {Batería};
+    \draw (bat.west) -- (bat.west -| sdr.east);
     \draw[dashed, line width=0.9pt] (opt) -- (11.2,2.0) node[right] {PC};
     \node[anchor=north west, font=\footnotesize, align=left] at (9.2,1.85) {USB óptico,\\afuera de la cámara};
     % coaxiales de las antenas, conectados como en la pasada 1
@@ -645,7 +580,7 @@ Cada anexo de la A a la F es el subprocedimiento de un bloque, con sus pasos, su
     \draw (-3.0,0.3) node[left] {A4} -- (-1.6,0.3);
     \node[draw, right, inner sep=2pt] at (-1.6,0.3) {50~$\Omega$};
   \end{tikzpicture}
-  \caption{La caja, conectada como en la pasada~1 (polarización vertical, par de arriba y abajo, conexión normal). Para cruzar se intercambian los coaxiales de RX1 y RX2 en los pasamuros. Los atenuadores y la SDR no se tocan.}
+  \caption{La caja, conectada como en la pasada~1.}
   \label{fig:caja}
 \end{figure}
 
@@ -714,7 +649,7 @@ Solo sin patrón válido, el mismo día y después de una calibración del plano
 
 En cada pasada, el laboratorio recorre la banda en CW, con la calibración del plano que acaba de hacer, al campo $E_L$ o a 30~V/m si $E_L$ es mayor. La SDR lee a la vez las dos antenas de un par. Cada pasada del laboratorio son 254 frecuencias, en pasos del 1~\% (sección~8.4 de la norma), con 2~s o más en cada una, o sea unos 9~min con lo que tarde su software. La SDR sigue al laboratorio frecuencia por frecuencia, guiada por su tono (anexo~\ref{an:sdr}). Con las dos pasadas repetidas son diez pasadas, unos 90~min, así que el bloque lleva alrededor de 1~h~45~min con los cambios de conexión, que hay que acordar antes con el laboratorio.
 
-En cada polarización se mide el par de arriba y abajo y el par de izquierda y derecha, y cada par dos veces, una con la conexión normal y otra cruzada. En la cruzada se intercambian los coaxiales de RX1 y RX2, así que cada antena se lee una vez con cada canal. Como al girar la cruz las antenas cambian de lugar, las conexiones de la polarización horizontal son distintas de las de la vertical (tabla~\ref{tab:pasadas}).
+En cada polarización se mide el par de arriba y abajo y el par de izquierda y derecha, y cada par dos veces, una con la conexión normal y otra cruzada. En la cruzada se intercambian los coaxiales de RX1 y RX2, así que cada antena se lee una vez con cada canal. Como al girar la cruz las antenas cambian de lugar, las conexiones de la polarización horizontal son distintas de las de la vertical (tabla~\ref{tab:pasadas} y figura~\ref{fig:conexiones}).
 
 \begin{table}[H]
   \centering
@@ -736,6 +671,38 @@ En cada polarización se mide el par de arriba y abajo y el par de izquierda y d
   \caption{Conexión de las antenas en cada pasada. En la conexión normal, RX1 lee la antena de arriba o la de la derecha, vistas desde la antena transmisora (figura~\ref{fig:cruz}).}
   \label{tab:pasadas}
 \end{table}
+
+\begin{figure}[H]
+  \centering
+  % \conex{x}{y}{titulo}{antena a RX1}{antena a RX2}{carga}{carga}
+  \newcommand{\conex}[7]{%
+    \begin{scope}[shift={(#1,#2)}]
+      \node[align=center] at (1.5,2.3) {#3};
+      \foreach \k in {1,...,4} \node (A\k) at (1.1,{(4-\k)*0.5}) {A\k};
+      \node[draw, inner sep=1.5pt] (R1) at (2.85,1.25) {RX1};
+      \node[draw, inner sep=1.5pt] (R2) at (2.85,0.25) {RX2};
+      \draw (A#4.east) -- (R1.west);
+      \draw (A#5.east) -- (R2.west);
+      \node[draw, inner sep=1pt] (C1) at (0.2,{(4-#6)*0.5}) {50~$\Omega$};
+      \draw (C1.east) -- (A#6.west);
+      \node[draw, inner sep=1pt] (C2) at (0.2,{(4-#7)*0.5}) {50~$\Omega$};
+      \draw (C2.east) -- (A#7.west);
+    \end{scope}}
+  \begin{tikzpicture}[font=\scriptsize]
+    \node[rotate=90, font=\footnotesize] at (-0.7,4.25) {Vertical};
+    \conex{0}{3.3}{Pasada 1, normal\\arriba y abajo}{1}{3}{2}{4}
+    \conex{3.75}{3.3}{Pasada 2, cruzada\\arriba y abajo}{3}{1}{2}{4}
+    \conex{7.5}{3.3}{Pasada 3, normal\\izquierda y derecha}{2}{4}{1}{3}
+    \conex{11.25}{3.3}{Pasada 4, cruzada\\izquierda y derecha}{4}{2}{1}{3}
+    \node[rotate=90, font=\footnotesize] at (-0.7,0.95) {Horizontal};
+    \conex{0}{0}{Pasada 5, normal\\arriba y abajo}{4}{2}{1}{3}
+    \conex{3.75}{0}{Pasada 6, cruzada\\arriba y abajo}{2}{4}{1}{3}
+    \conex{7.5}{0}{Pasada 7, normal\\izquierda y derecha}{1}{3}{2}{4}
+    \conex{11.25}{0}{Pasada 8, cruzada\\izquierda y derecha}{3}{1}{2}{4}
+  \end{tikzpicture}
+  \caption{Conexiones de cada pasada en la caja. Las antenas que no se leen van a una carga de 50~$\Omega$.}
+  \label{fig:conexiones}
+\end{figure}
 
 \subsection{Cuentas}\label{sec:cuentas}
 
