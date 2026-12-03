@@ -51,7 +51,7 @@ arriba.axhline(-15, color="black", linestyle="--", linewidth=1, label="Tope de e
 arriba.set_xlim(80, 1000)
 arriba.set_ylim(-110, -5)
 arriba.set_ylabel("Nivel (dBm)")
-arriba.set_title("Nivel de cada canal, MAX HOLD", fontsize=10)
+arriba.set_title("Nivel leído de cada canal", fontsize=10)
 arriba.grid(True, color="0.85")
 arriba.legend(fontsize=8, loc="lower right", ncol=2)
 arriba.tick_params(labelbottom=False)
@@ -68,7 +68,7 @@ abajo.set_xlim(80, 1000)
 abajo.set_ylim(-6, 6)
 abajo.set_xlabel("Frecuencia (MHz)")
 abajo.set_ylabel("Diferencia corregida (dB)")
-abajo.set_title("Forma del campo, par vertical", fontsize=10)
+abajo.set_title("Forma del campo, polarización vertical, par de arriba y abajo", fontsize=10)
 abajo.grid(True, color="0.85")
 abajo.legend(fontsize=8, loc="lower right", ncol=3)
 
@@ -79,7 +79,8 @@ panel.set_ylim(0, 1)
 panel.axis("off")
 
 selectores = [("Polarización", "Vertical"), ("Par", "Arriba y abajo"),
-              ("Conexión", "Cruzada"), ("Ganancia de RX", "30 dB (fija)")]
+              ("Conexión", "Cruzada"), ("Permanencia", "2 s"),
+              ("Ganancia de RX", "30 dB (fija)")]
 y = 0.96
 for nombre, valor in selectores:
     panel.text(0.02, y, nombre, fontsize=9, va="center")
@@ -90,14 +91,14 @@ for nombre, valor in selectores:
 
 botones = ["Ruido de fondo", "Empezar pasada", "Guardar patrón", "Cargar patrón",
            "Evaluar"]
-y = 0.62
+y = 0.58
 for nombre in botones:
     panel.add_patch(Rectangle((0.02, y - 0.03), 0.96, 0.06, facecolor="0.9",
                               edgecolor="0.3"))
     panel.text(0.5, y, nombre, fontsize=9, va="center", ha="center")
-    y = y - 0.08
+    y = y - 0.075
 
-estado = ["Ventana 25 de 52, 512 MHz", "Frecuencias leídas: " + str(len(leidas)) +
+estado = ["Ventana 25 de 52, esperando 524,6 MHz", "Frecuencias leídas: " + str(len(leidas)) +
           " de " + str(len(frecuencias)), "Mayor diferencia con el patrón: 0,4 dB",
           "Saturación: no", "Resultado: pasada en curso"]
 y = 0.19
