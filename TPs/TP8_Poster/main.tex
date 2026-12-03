@@ -1,0 +1,389 @@
+% TP8. Poster del seminario de Compatibilidad Electromagnetica (A0 vertical)
+% Compilar con pdflatex. El contenido de cada bloque se arma en una caja
+% (lrbox) y despues se ubica con coordenadas absolutas en mm.
+\documentclass{article}
+\usepackage[paperwidth=841mm, paperheight=1189mm, margin=0mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage[default]{sourcesanspro}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{fontawesome5}
+\usetikzlibrary{calc, arrows.meta, shapes.geometric, babel}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\graphicspath{{Imagenes/}}
+
+% ---------------------------------------------------------------------------
+% Colores
+\definecolor{oscuro}{HTML}{0B1020}
+\definecolor{oroOscuro}{HTML}{A8841A}
+\definecolor{oro}{HTML}{D4AF37}
+\definecolor{fondo}{HTML}{E9EDF3}
+\definecolor{texto}{HTML}{1E2430}
+\definecolor{gris}{HTML}{6B7280}
+\definecolor{cRE}{HTML}{1A6FD8}
+\definecolor{cRS}{HTML}{E0560B}
+\definecolor{ok}{HTML}{2E9E5B}
+\definecolor{dudoso}{HTML}{E8B020}
+\definecolor{falla}{HTML}{D23B3B}
+
+% ---------------------------------------------------------------------------
+% Tamanos de letra
+\newcommand{\cuerpo}{\fontsize{24}{30}\selectfont}
+\newcommand{\chico}{\fontsize{19}{23}\selectfont}
+\newcommand{\lead}{\fontsize{29}{35}\selectfont}
+\newcommand{\titulobloque}{\fontsize{62}{68}\selectfont\bfseries}
+
+% Estilos de los diagramas de bloques
+\tikzset{
+  blq/.style={draw=#1, fill=#1!8, line width=1.5pt, rounded corners=3mm,
+    align=center, minimum height=13mm, inner sep=2mm, font=\chico, text=texto},
+  dec/.style={draw=#1, fill=#1!22, line width=1.5pt, diamond, aspect=2.4,
+    align=center, inner sep=0.5mm, font=\chico, text=texto},
+  flecha/.style={-{Latex[length=3.5mm]}, line width=1.5pt, texto},
+  linea/.style={line width=1.5pt, texto},
+  rama/.style={font=\chico\bfseries, text=texto}}
+
+% Foto con esquinas redondeadas. Ajusta el ancho y recorta el alto sobrante.
+\newcommand{\foto}[3]{%
+  \begin{tikzpicture}
+    \useasboundingbox (0,0) rectangle (#1,#2);
+    \clip[rounded corners=4mm] (0,0) rectangle (#1,#2);
+    \node[inner sep=0] at ($(0,0)!0.5!(#1,#2)$) {\includegraphics[width=#1]{#3}};
+  \end{tikzpicture}}
+% Lo mismo, pero ajusta el alto y recorta el ancho sobrante.
+\newcommand{\fotoH}[3]{%
+  \begin{tikzpicture}
+    \useasboundingbox (0,0) rectangle (#1,#2);
+    \clip[rounded corners=4mm] (0,0) rectangle (#1,#2);
+    \node[inner sep=0] at ($(0,0)!0.5!(#1,#2)$) {\includegraphics[height=#2]{#3}};
+  \end{tikzpicture}}
+
+% Epigrafe numerado debajo de una figura
+\newcounter{figura}
+\newcommand{\epi}[1]{\par\vspace{2mm}{\fontsize{15}{18}\selectfont\color{texto}\stepcounter{figura}Figura~\thefigura. #1\par}}
+
+% Paso numerado. #1 color, #2 numero, #3 titulo, #4 texto
+\newcommand{\paso}[4]{%
+  \par\noindent
+  \begin{minipage}[t]{22mm}
+    \vspace{0pt}
+    \tikz\node[circle, fill=#1, text=white, minimum size=17mm, inner sep=0,
+      font=\fontsize{36}{36}\selectfont\bfseries] {#2};
+  \end{minipage}%
+  \hspace{5mm}%
+  \begin{minipage}[t]{\dimexpr\linewidth-27mm\relax}
+    \vspace{0pt}
+    {\fontsize{28}{33}\selectfont\bfseries\color{#1}#3\par}
+    \vspace{1.5mm}
+    {\cuerpo\color{texto}#4\par}
+  \end{minipage}\par\vspace{7mm}}
+
+% Subtitulo dentro de un bloque
+\newcommand{\sub}[2]{\par\vspace{1mm}{\fontsize{32}{38}\selectfont\bfseries\color{#1}#2\par}\vspace{5mm}}
+
+% Cuadradito de color para las referencias de los criterios
+\newcommand{\marca}[1]{\tikz[baseline=-0.6ex]\fill[#1, rounded corners=1mm] (0,-2.5mm) rectangle (6mm,2.5mm);\hspace{3mm}}
+
+% Tarjeta de un bloque. #1 x, #2 y de arriba, #3 ancho, #4 alto, #5 color,
+% #6 icono, #7 titulo, #8 bajada
+\newcommand{\tarjeta}[8]{%
+  \fill[white, rounded corners=8mm] (#1,#2) rectangle ++(#3,-#4);
+  \fill[#5, rounded corners=8mm] (#1,#2) rectangle ++(#3,-56);
+  \fill[#5] (#1,#2-36) rectangle ++(#3,-20);
+  \node[circle, fill=white, minimum size=38mm, inner sep=0, text=#5]
+    at (#1+28,#2-28) {\fontsize{46}{46}\selectfont #6};
+  \node[anchor=west, text=white, inner sep=0] at (#1+54,#2-19)
+    {\titulobloque #7};
+  \node[anchor=west, text=white, inner sep=0] at (#1+55,#2-42)
+    {\lead #8};}
+
+\begin{document}
+
+% ===========================================================================
+% Contenido del bloque de RE
+\newsavebox{\cajaRE}
+\begin{lrbox}{\cajaRE}
+\begin{minipage}[t][918mm][t]{365mm}
+  \vspace{0pt}
+  {\cuerpo\color{texto}
+  Los laboratorios de EMC comprueban que su cadena de medición (cámara, antena, cables y receptor) sigue igual con un comb generator, una fuente de líneas espectrales fijas que es cara y necesita su propia calibración. Proponemos reemplazarlo por una radio definida por software (SDR) de uso general, la bladeRF~2.0 micro, programada en GNU~Radio.\par}
+  \par\vspace{6mm plus 1fill}
+  \begin{minipage}[t]{180mm}
+    \vspace{0pt}
+    \fotoH{180mm}{150mm}{fig_foto_camara.jpg}
+    \epi{La SDR sobre la mesa de la cámara semianecoica del CETEM, a 3~m de la antena de medición.}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{175mm}
+    \vspace{0pt}
+    \fotoH{175mm}{150mm}{fig_foto_sdr.jpg}
+    \epi{La bladeRF con su antena telescópica de 30~cm.}
+  \end{minipage}
+  \par\vspace{6mm plus 1fill}
+  \sub{cRE}{Cómo se verifica la cadena}
+  \begin{minipage}[t]{200mm}
+    \vspace{0pt}
+    \paso{cRE}{1}{Calibración conducida}{Por cable a un analizador, la SDR corrige la amplitud de cada línea hasta su objetivo.}
+    \paso{cRE}{2}{Calibración irradiada}{En la cámara, con CISPR~11 y ANSI~C63.4, cada línea se lleva al límite de la clase~A.}
+    \paso{cRE}{3}{Patrón}{El peine calibrado se mide por cable y se guarda como referencia del montaje.}
+    \paso{cRE}{4}{Verificación}{Otro día se reproduce el patrón y se mide en la cámara. Si las líneas se corren, cambió la cadena.}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{155mm}
+    \vspace{0pt}
+    % esquema del peine
+    \begin{tikzpicture}[x=1mm, y=1mm, font=\chico]
+      \fill[cRE!7, rounded corners=4mm] (0,0) rectangle (155,150);
+      \draw[-{Latex[length=4mm]}, line width=1.5pt, texto] (12,24) -- (147,24);
+      \node[anchor=north east] at (147,22) {Frecuencia};
+      \draw[-{Latex[length=4mm]}, line width=1.5pt, texto] (12,24) -- (12,138);
+      \node[anchor=west] at (14,138) {Campo};
+      % limite de CISPR 11 clase A, con el salto en 230 MHz
+      \draw[cRS, line width=2.5pt] (15,80) -- (39.5,80) -- (39.5,97) -- (143,97);
+      \node[cRS, anchor=south east] at (143,98) {Límite CISPR~11};
+      % 96 lineas de 50 MHz a 1 GHz, una cada 10 MHz
+      \foreach \i in {0,...,95} {
+        \pgfmathsetmacro{\fx}{15+\i*1.3}
+        \pgfmathsetmacro{\fy}{ifthenelse(\i<19,79,96)}
+        \draw[cRE, line width=1pt] (\fx,24) -- (\fx,\fy);
+      }
+      % la linea que suena ahora
+      \draw[cRE!55!black, line width=3.2pt] (67,24) -- (67,96);
+      \draw[-{Latex[length=4mm]}, line width=1.8pt, texto]
+        (68,110) to[bend left=40] (93,110);
+      \node[anchor=south, align=center] at (80,114) {un solo tono que salta};
+      \node[align=center, text width=145mm] at (78,10) {El receptor junta las líneas en MAX HOLD};
+    \end{tikzpicture}
+    \epi{Un tono que salta de 50~MHz a 1~GHz arma un peine de 96 líneas, y cada línea se ajusta hasta el límite de la norma.}
+  \end{minipage}
+  \par\vspace{14mm plus 1fill}
+  % Master Procedure y criterio
+  \begin{minipage}[t]{205mm}
+    \vspace{0pt}
+    \sub{cRE}{El Master Procedure}
+    \begin{tikzpicture}[x=1mm, y=1mm]
+      \node[dec=cRE] (q) at (102,0) {¿Hay patrón\\válido?};
+      \node[blq=cRE, text width=80mm] (c1a) at (44,-32) {1a. Calibración conducida\\desde un objetivo plano};
+      \node[blq=cRE, text width=80mm] (c1b) at (160,-32) {1b. Calibración conducida\\desde el patrón};
+      \draw[flecha] (q.west) -| node[rama, pos=0.3, above] {No} (c1a.north);
+      \draw[flecha] (q.east) -| node[rama, pos=0.3, above] {Sí} (c1b.north);
+      \draw[linea] (c1a.south) |- (102,-50) -| (c1b.south);
+      \node[blq=cRE, text width=110mm] (b2) at (102,-62) {2. Montaje y receptor};
+      \node[blq=cRE, text width=110mm] (b3) at (102,-81) {3. Ruido de fondo};
+      \node[blq=cRE, text width=110mm] (b4) at (102,-100) {4. Emisión propia de la SDR};
+      \draw[flecha] (102,-50) -- (b2);
+      \draw[flecha] (b2) -- (b3);
+      \draw[flecha] (b3) -- (b4);
+      \coordinate (s) at (102,-118);
+      \draw[linea] (b4) -- (s);
+      \node[blq=cRE, text width=80mm] (b5) at (44,-134) {5. Calibración irradiada};
+      \node[blq=cRE, text width=80mm] (b6) at (44,-153) {6. Patrón por cable};
+      \node[blq=cRE, text width=80mm] (b7) at (160,-143.5) {7. Medición\\de verificación};
+      \draw[flecha] (s) -| node[rama, pos=0.3, above] {No} (b5.north);
+      \draw[flecha] (s) -| node[rama, pos=0.3, above] {Sí} (b7.north);
+      \draw[flecha] (b5) -- (b6);
+      \draw[linea] (b6.south) |- (102,-168) -| (b7.south);
+      \node[blq=cRE, text width=110mm] (b8) at (102,-181) {8. Evaluación y registro};
+      \draw[flecha] (102,-168) -- (b8);
+    \end{tikzpicture}
+    \epi{Bloques del ensayo. Cada uno tiene su criterio de pasa o falla y, si no pasa, no se sigue.}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{148mm}
+    \vspace{0pt}
+    \sub{cRE}{Criterio de aceptación}
+    \begin{tikzpicture}[x=1mm, y=1mm, font=\chico]
+      % de -8 a +8 dB, 11 mm por dB, el 0 en y = 88
+      \fill[falla]  (26,0)     rectangle (46,22);
+      \fill[dudoso] (26,22)    rectangle (46,49.5);
+      \fill[ok]     (26,49.5)  rectangle (46,126.5);
+      \fill[dudoso] (26,126.5) rectangle (46,154);
+      \fill[falla]  (26,154)   rectangle (46,176);
+      \foreach \v/\t in {-6/\textminus6, -3.5/\textminus3{,}5, 0/0, 3.5/+3{,}5, 6/+6}
+        {\draw[line width=1.5pt, texto] (23,88+11*\v) -- (26,88+11*\v);
+         \node[anchor=east] at (22,88+11*\v) {\t};}
+      \node[anchor=south] at (36,177) {dB};
+      \foreach \y/\t in {88/La cadena\\no cambió, 140/Se revisa\\y se repite, 36/Se revisa\\y se repite, 165/Cambió\\la cadena, 11/Cambió\\la cadena}
+        \node[anchor=west, align=left] at (50,\y) {\t};
+    \end{tikzpicture}
+    \epi{Diferencia de cada línea con el límite. La incertidumbre de la verificación es de 3,3~dB.}
+  \end{minipage}
+  \par\vspace{6mm plus 1fill}
+  \foto{365mm}{187mm}{fig_ventana_emitiendo.png}
+  \epi{La ventana del software, hecho en GNU~Radio, mientras emite la segunda línea del peine.}
+\end{minipage}
+\end{lrbox}
+
+% ===========================================================================
+% Contenido del bloque de RS
+\newsavebox{\cajaRS}
+\begin{lrbox}{\cajaRS}
+\begin{minipage}[t][918mm][t]{365mm}
+  \vspace{0pt}
+  {\cuerpo\color{texto}
+  En un ensayo de inmunidad el laboratorio genera un campo uniforme con su generador, su amplificador y su antena (IEC~\mbox{61000-4-3}, de 80~MHz a 1~GHz) y lo calibra con una sonda una vez por año. Entre una calibración y la siguiente, la misma SDR, ahora solo como receptor, comprueba que el campo no cambió, sin tocar la cadena del laboratorio.\par}
+  \par\vspace{6mm plus 1fill}
+  \begin{minipage}[t]{269mm}
+    \vspace{0pt}
+    % esquema de la camara
+    \begin{tikzpicture}[x=17.2mm, y=25mm, font=\chico, >={Latex[length=3.5mm]}]
+      \fill[cRS!7, rounded corners=4mm] (-0.4,-0.5) rectangle (15.2,5.6);
+      % piso y pared
+      \draw[line width=3pt, texto] (-0.1,0) -- (14.9,0);
+      \draw[line width=3pt, texto] (10.2,0) -- (10.2,4.9);
+      \node[anchor=south, font=\fontsize{22}{26}\selectfont\bfseries] at (5,4.9) {Cámara};
+      \node[anchor=south, font=\fontsize{22}{26}\selectfont\bfseries] at (12.7,4.9) {Sala de control};
+      % absorbente del piso
+      \foreach \x in {2.6,3.0,...,5.4}
+        \draw[gray, fill=gray!25] (\x,0) -- (\x+0.2,0.35) -- (\x+0.4,0) -- cycle;
+      % ondas del campo
+      \foreach \r in {1.3,2.0,...,4.2}
+        \draw[cRS, opacity=0.5, line width=2pt] ($(1.9,3.1)+(-25:\r)$) arc (-25:25:\r);
+      % cadena del laboratorio, en gris
+      \draw[gray, line width=3pt] (1.0,0) -- (1.0,3.1);
+      \draw[gray, line width=2.5pt] (1.0,3.1) -- (1.9,3.1);
+      \foreach \x/\h in {1.25/0.45,1.45/0.38,1.65/0.30,1.85/0.22}
+        \draw[gray, line width=2pt] (\x,3.1-\h) -- (\x,3.1+\h);
+      \node[gray, anchor=south, align=center] at (1.3,3.65) {Antena del\\laboratorio};
+      \node[gray, draw, line width=1.5pt, fill=white, rounded corners=2mm, minimum width=50mm, minimum height=12mm] (gen) at (12.7,3.9) {Generador};
+      \node[gray, draw, line width=1.5pt, fill=white, rounded corners=2mm, minimum width=50mm, minimum height=12mm] (amp) at (12.7,2.6) {Amplificador};
+      \draw[gray, ->, line width=1.5pt] (gen) -- (amp);
+      \draw[gray, line width=1.5pt] (amp.south) -- (12.7,0.3) -- (1.15,0.3) -- (1.15,2.9);
+      % cruz, tripode, caja y PC
+      \draw[line width=2pt, texto] (7.0,3.1) -- (6.5,0) (7.0,3.1) -- (7.5,0) (7.0,3.1) -- (7.0,0);
+      \draw[line width=6pt, brown!60!black] (7.0,2.55) -- (7.0,3.65);
+      \draw[line width=4pt, cRS] (6.86,3.45) -- (6.86,3.95) (6.86,2.25) -- (6.86,2.75);
+      \node[anchor=west, align=left] at (7.25,3.1) {Cruz con\\4 antenas};
+      \draw[fill=gray!50, line width=1.5pt] (7.7,0) rectangle (8.8,0.6);
+      \node[anchor=south, align=center] at (8.4,0.65) {Caja\\con SDR};
+      \draw[line width=1.5pt] (7.0,2.6) .. controls (7.3,1.2) .. (7.9,0.6);
+      \draw[dashed, line width=2pt, cRS] (8.8,0.15) -- (14.1,0.15) -- (14.1,0.8);
+      \node[draw, line width=1.5pt, fill=white, rounded corners=2mm, minimum width=22mm, minimum height=11mm] at (14.1,1.15) {PC};
+      \node[anchor=north, cRS] at (12.0,-0.03) {USB óptico};
+      \draw[<->, line width=1.5pt] (1.9,4.55) -- (7.0,4.55) node[midway, above] {3~m};
+    \end{tikzpicture}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{86mm}
+    \vspace{0pt}
+    % la cruz vista desde la antena del laboratorio, en las dos polarizaciones
+    % solo el cuadro central de la grilla de 16 puntos, ampliado
+    \newcommand{\grilla}{%
+      \fill[cRS!7, rounded corners=3mm] (0.85,0.95) rectangle (4.25,4.4);
+      \draw[gray!70, dashed, line width=1pt] (1.7,1.7) rectangle (3.4,3.4);
+      \foreach \i in {1.7,3.4} \foreach \j in {1.7,3.4}
+        \fill[gray] (\i,\j) circle (3pt);
+      \draw[line width=7pt, brown!50] (2.55,1.7) -- (2.55,3.4) (1.7,2.55) -- (3.4,2.55);}
+    \begin{tikzpicture}[x=21.5mm, y=21.5mm, font=\fontsize{18}{21}\selectfont]
+      \grilla
+      \foreach \x/\y/\n/\p in {2.55/3.4/A1/right, 3.4/2.55/A2/right, 2.55/1.7/A3/right, 1.7/2.55/A4/left}
+        {\draw[line width=5pt, cRS] (\x,\y-0.51) -- (\x,\y+0.51); \node[\p] at (\x,\y+0.3) {\n};}
+      \node[anchor=north west, font=\fontsize{20}{23}\selectfont\bfseries] at (0.92,4.35) {Vertical};
+    \end{tikzpicture}\par\vspace{3mm}
+    \begin{tikzpicture}[x=21.5mm, y=21.5mm, font=\fontsize{18}{21}\selectfont]
+      \grilla
+      \foreach \x/\y/\n/\p in {3.4/2.55/A1/above, 2.55/1.7/A2/below, 1.7/2.55/A3/above, 2.55/3.4/A4/above}
+        {\draw[line width=5pt, cRS] (\x-0.51,\y) -- (\x+0.51,\y); \node[\p] at (\x+0.3,\y) {\n};}
+      \node[anchor=north west, font=\fontsize{20}{23}\selectfont\bfseries] at (0.92,4.35) {Horizontal};
+    \end{tikzpicture}
+  \end{minipage}
+  \epi{Disposición de la verificación (izquierda) y la cruz vista desde la antena del laboratorio, en las dos polarizaciones, sobre el cuadro central de la grilla del plano de campo uniforme (derecha). En gris, la cadena del laboratorio, que no se toca. La SDR va en una caja metálica con ferrita y 50~dB de atenuación en cada canal.}
+  \par\vspace{6mm plus 1fill}
+  \sub{cRS}{Cómo se verifica el campo}
+  \paso{cRS}{1}{Patrón}{El día que el laboratorio calibra su plano, la SDR lee la cruz de a dos antenas, en ocho pasadas y en las dos polarizaciones.}
+  \paso{cRS}{2}{Forma y nivel}{La diferencia entre dos antenas da la forma del campo y cancela lo común a los dos canales. El promedio de las cuatro da el nivel.}
+  \paso{cRS}{3}{Sincronismo por tono}{La SDR conoce la lista de frecuencias y avanza cuando aparece cada tono, sin cables al generador.}
+  \paso{cRS}{4}{Verificación}{Se repiten las pasadas y se comparan con el patrón. Si el campo cambió de forma o de nivel, cambió algo en la cámara.}
+  \par\vspace{0mm plus 1fill}
+  % Master Procedure y criterio
+  \begin{minipage}[t]{205mm}
+    \vspace{0pt}
+    \sub{cRS}{El Master Procedure}
+    \begin{tikzpicture}[x=1mm, y=1mm]
+      \node[blq=cRS, text width=110mm] (b1) at (102,0) {1. Preparación del montaje};
+      \node[blq=cRS, text width=110mm] (b2) at (102,-19) {2. Ruido de fondo};
+      \node[dec=cRS] (q) at (102,-45) {¿Hay patrón\\válido?};
+      \draw[flecha] (b1) -- (b2);
+      \draw[flecha] (b2) -- (q);
+      \node[blq=cRS, text width=80mm] (b3) at (44,-78) {3. Calibración del plano\\por el laboratorio};
+      \node[blq=cRS, text width=80mm] (b4) at (44,-102) {4. Patrón de la cruz};
+      \node[blq=cRS, text width=80mm] (b5) at (160,-90) {5. Verificación};
+      \draw[flecha] (q.west) -| node[rama, pos=0.3, above] {No} (b3.north);
+      \draw[flecha] (q.east) -| node[rama, pos=0.3, above] {Sí} (b5.north);
+      \draw[flecha] (b3) -- (b4);
+      \draw[linea] (b4.south) |- (102,-117) -| (b5.south);
+      \node[blq=cRS, text width=110mm] (b6) at (102,-130) {6. Evaluación y registro};
+      \draw[flecha] (102,-117) -- (b6);
+    \end{tikzpicture}
+    \epi{Bloques del ensayo. La calibración del plano la hace el laboratorio con su sonda, como pide la norma, y la SDR solo lee.}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{148mm}
+    \vspace{0pt}
+    \sub{cRS}{Criterio de aceptación}
+    \begin{tikzpicture}[x=1mm, y=1mm, font=\chico]
+      % de -6 a +6 dB, 11 mm por dB, el 0 en y = 66
+      \foreach \x/\a/\e/\n in {40/1.5/{1,5}/Forma, 92/4/4/Nivel} {
+        \fill[falla] (\x,0) rectangle (\x+30,132);
+        \fill[ok] (\x,66-11*\a) rectangle (\x+30,66+11*\a);
+        \node[anchor=north, font=\fontsize{22}{26}\selectfont\bfseries, text=texto] at (\x+15,-3) {\n};
+        \node[anchor=north, text=texto] at (\x+15,-12) {±\e~dB};
+      }
+      \foreach \v/\t in {-4/\textminus4, -1.5/\textminus1{,}5, 0/0, 1.5/+1{,}5, 4/+4}
+        {\draw[line width=1.5pt, texto] (37,66+11*\v) -- (40,66+11*\v);
+         \node[anchor=east] at (36,66+11*\v) {\t};}
+      \node[anchor=south] at (40,134) {dB};
+    \end{tikzpicture}\par\vspace{4mm}
+    {\chico\color{texto}\marca{ok}Conforme\hspace{8mm}\marca{falla}No conforme\par}
+    \epi{Tolerancias contra el patrón, en las dos polarizaciones. La forma cancela los dos canales y por eso es más fina.}
+  \end{minipage}
+  \par\vspace{6mm plus 1fill}
+  \foto{365mm}{204mm}{fig_ventana_rs.png}
+  \epi{Maqueta de la ventana del software de recepción, con datos de ejemplo. Abajo, la forma de los dos pares en las dos polarizaciones contra su patrón, cada una de un color.}
+\end{minipage}
+\end{lrbox}
+
+% ===========================================================================
+% Pagina
+\begin{tikzpicture}[remember picture, overlay, x=1mm, y=1mm]
+  \begin{scope}[shift={(current page.south west)}]
+
+  % Fondo
+  \fill[fondo] (0,0) rectangle (841,1189);
+
+  % ------------------------------------------------------------------------
+  % Encabezado, en blanco
+  \fill[white] (0,1084) rectangle (841,1189);
+  \node[inner sep=0] at (72,1136.5) {\includegraphics[height=88mm]{logo_materia.png}};
+  \node[inner sep=0] at (750,1136.5) {\includegraphics[width=150mm]{logo_fiuba.png}};
+  \node[anchor=north, align=center, text=oscuro, inner sep=0, text width=520mm,
+    font=\fontsize{76}{84}\selectfont\bfseries]
+    at (415,1178) {El arte de saber cuándo calibrar};
+  \node[anchor=north, align=center, text=oroOscuro, inner sep=0, text width=520mm,
+    font=\fontsize{32}{38}\selectfont]
+    at (415,1146) {Una SDR de uso general para vigilar los ensayos\\de emisiones e inmunidad radiadas};
+  \node[anchor=north, align=center, text=texto, inner sep=0, text width=520mm,
+    font=\fontsize{27}{32}\selectfont]
+    at (415,1114) {Martín Ledesma, Pablo Carlos Marino Belcaguy y Walter Gustavo Fano};
+  \node[anchor=north, align=center, text=gris, inner sep=0, text width=520mm,
+    font=\fontsize{22}{26}\selectfont]
+    at (415,1101) {Compatibilidad Electromagnética, Facultad de Ingeniería, Universidad de Buenos Aires};
+
+  % ------------------------------------------------------------------------
+  % Bloques
+  \tarjeta{22}{1064}{393}{1004}{cRE}{\faBroadcastTower}{Emisiones radiadas}{Cuánto campo irradia un equipo hacia su entorno}
+  \node[anchor=north west, inner sep=0] at (36,992) {\usebox{\cajaRE}};
+
+  \tarjeta{426}{1064}{393}{1004}{cRS}{\faIcon{shield-alt}}{Inmunidad radiada}{Cuánto campo soporta un equipo sin fallar}
+  \node[anchor=north west, inner sep=0] at (440,992) {\usebox{\cajaRS}};
+
+  % ------------------------------------------------------------------------
+  % Pie
+  \fill[white] (0,0) rectangle (841,45);
+  \node[text=texto, align=center, text width=815mm, font=\fontsize{25}{32}\selectfont]
+    at (420.5,24) {Compatibilidad Electromagnética (8664 y TB074), FIUBA, segundo cuatrimestre de 2026. Aprendizaje basado en proyectos.\\Las mediciones de emisiones se hicieron en la cámara semianecoica del CETEM, con la ayuda de Federico Martínez y su equipo.};
+
+  \end{scope}
+\end{tikzpicture}
+\end{document}
